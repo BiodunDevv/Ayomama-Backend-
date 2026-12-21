@@ -5,8 +5,6 @@ import express from "express";
 import connectDB from "./utils/db.js";
 import v1Routes from "./v1/routes/index.js";
 import docsRoutes from "./v1/routes/docsRoutes.js";
-import v1Routes from "./v1/routes/index.js";
-import docsRoutes from "./v1/routes/docsRoutes.js";
 
 import "./jobs/reminderJobs.js";
 import cookieParser from "cookie-parser";
@@ -14,119 +12,8 @@ import { env } from "./config/env.js";
 import { setSocketServer } from "./realtime/socketServer.js";
 import { verifyAccessToken } from "./utils/authTokens.js";
 import Account from "./models/Account.js";
-import { env } from "./config/env.js";
-import { setSocketServer } from "./realtime/socketServer.js";
-import { verifyAccessToken } from "./utils/authTokens.js";
-import Account from "./models/Account.js";
 
 const app = express();
-const port = env.port;
-const server = http.createServer(app);
-let SocketIOServer = null;
-
-try {
-  ({ Server: SocketIOServer } = await import("socket.io"));
-} catch (_error) {
-  console.warn("socket.io is not installed yet. Realtime features are temporarily disabled.");
-}
-
-const PROBLEM_PAGE_CONTENT = {
-  "account-not-found": {
-    title: "Account Not Found",
-    status: 404,
-    detail:
-      "We could not find an AYOMAMA account with the email address you entered. Please check the email and try again, or create a new account if you are new here.",
-  },
-  "invalid-credentials": {
-    title: "Invalid Credentials",
-    status: 401,
-    detail:
-      "The login details provided were not accepted. Please confirm your email and password, then try again.",
-  },
-  "incorrect-password": {
-    title: "Incorrect Password",
-    status: 401,
-    detail:
-      "The password entered for this account is incorrect. Please try again or reset your password if you have forgotten it.",
-  },
-  unauthorized: {
-    title: "Unauthorized",
-    status: 401,
-    detail:
-      "You must be signed in with a valid account to access this resource.",
-  },
-  "validation-error": {
-    title: "Validation Failed",
-    status: 422,
-    detail:
-      "The request could not be processed because one or more fields were invalid.",
-  },
-  conflict: {
-    title: "Conflict",
-    status: 409,
-    detail:
-      "The request could not be completed because the resource already exists or conflicts with the current state.",
-  },
-  forbidden: {
-    title: "Forbidden",
-    status: 403,
-    detail:
-      "You do not have permission to perform this action.",
-  },
-  "invite-invalid": {
-    title: "Invite Invalid",
-    status: 400,
-    detail:
-      "This invite is invalid, expired, or has already been used.",
-  },
-  "otp-invalid": {
-    title: "Invalid OTP",
-    status: 400,
-    detail:
-      "The one-time code entered is incorrect.",
-  },
-  "otp-expired": {
-    title: "OTP Expired",
-    status: 400,
-    detail:
-      "This one-time code has expired. Please request a new code and try again.",
-  },
-  "too-many-requests": {
-    title: "Too Many Requests",
-    status: 429,
-    detail:
-      "Too many requests were made in a short period. Please wait a moment and try again.",
-  },
-  "server-error": {
-    title: "Server Error",
-    status: 500,
-    detail:
-      "The request could not be completed due to an unexpected server issue.",
-  },
-};
-
-function titleizeProblemSlug(slug) {
-  return slug
-    .split("-")
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
-
-app.use((req, res, next) => {
-  const allowedOrigins = [env.frontendUrl, env.adminUrl];
-  const origin = req.headers.origin;
-  if (origin && allowedOrigins.includes(origin)) {
-    res.header("Access-Control-Allow-Origin", origin);
-    res.header("Access-Control-Allow-Credentials", "true");
-    res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
-    res.header("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
-  }
-  if (req.method === "OPTIONS") {
-    return res.sendStatus(204);
-  }
-  next();
-});
 const port = env.port;
 const server = http.createServer(app);
 let SocketIOServer = null;
