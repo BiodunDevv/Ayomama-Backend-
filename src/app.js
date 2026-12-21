@@ -22,16 +22,12 @@ app.use((req, res, next) => {
   next();
 });
 
+// CORS is open to every origin. Auth uses bearer tokens in a header, not cookies, so no credentials are shared.
 app.use((req, res, next) => {
-  const allowedOrigins = [env.frontendUrl, env.adminUrl];
-  const origin = req.headers.origin;
-  if (origin && allowedOrigins.includes(origin)) {
-    res.header("Access-Control-Allow-Origin", origin);
-    res.header("Vary", "Origin");
-    res.header("Access-Control-Allow-Credentials", "true");
-    res.header("Access-Control-Allow-Headers", "Content-Type, Authorization, Idempotency-Key");
-    res.header("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
-  }
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization, Idempotency-Key");
+  res.header("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
+  res.header("Access-Control-Expose-Headers", "Retry-After");
   if (req.method === "OPTIONS") return res.sendStatus(204);
   next();
 });

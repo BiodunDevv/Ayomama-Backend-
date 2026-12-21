@@ -23,7 +23,7 @@ async function attachRealtime() {
   }
 
   const io = new SocketIOServer(server, {
-    cors: { origin: [env.frontendUrl, env.adminUrl], credentials: true },
+    cors: { origin: "*" },
   });
 
   io.use(async (socket, next) => {
