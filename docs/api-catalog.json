@@ -1,0 +1,6557 @@
+[
+ {
+  "method": "POST",
+  "path": "/auth/register/mother",
+  "handler": "registerMother",
+  "auth": false,
+  "roles": null,
+  "limits": [
+   {
+    "name": "register",
+    "limit": 10,
+    "windowSec": 3600
+   }
+  ],
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "email": {
+     "type": "string",
+     "format": "email",
+     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+    },
+    "password": {
+     "type": "string",
+     "minLength": 8,
+     "maxLength": 72
+    },
+    "motherType": {
+     "type": "string",
+     "enum": [
+      "pregnant",
+      "postpartum"
+     ]
+    },
+    "language": {
+     "default": "en",
+     "type": "string",
+     "enum": [
+      "en",
+      "yo",
+      "ha",
+      "ig"
+     ]
+    },
+    "fullName": {
+     "default": "",
+     "type": "string"
+    },
+    "phoneNumber": {
+     "default": "",
+     "type": "string"
+    },
+    "address": {
+     "default": "",
+     "type": "string"
+    },
+    "dueDate": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+      },
+      {
+       "type": "string",
+       "enum": [
+        ""
+       ]
+      }
+     ]
+    },
+    "lastPeriodDate": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+      },
+      {
+       "type": "string",
+       "enum": [
+        ""
+       ]
+      }
+     ]
+    },
+    "pregnancyWeek": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 45
+    },
+    "babyName": {
+     "default": "",
+     "type": "string"
+    },
+    "babyNickname": {
+     "default": "",
+     "type": "string"
+    },
+    "babyBirthDate": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+      },
+      {
+       "type": "string",
+       "enum": [
+        ""
+       ]
+      }
+     ]
+    },
+    "babyBirthWeight": {
+     "default": "",
+     "type": "string"
+    },
+    "babyBirthHospital": {
+     "default": "",
+     "type": "string"
+    },
+    "healthConcerns": {
+     "default": "",
+     "type": "string"
+    },
+    "emergencyContacts": {
+     "default": [],
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "default": "",
+        "type": "string"
+       },
+       "phoneNumber": {
+        "default": "",
+        "type": "string"
+       },
+       "relationship": {
+        "default": "",
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "required": [
+    "email",
+    "password",
+    "motherType"
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/auth/register/partner",
+  "handler": "registerPartner",
+  "auth": false,
+  "roles": null,
+  "limits": [
+   {
+    "name": "register",
+    "limit": 10,
+    "windowSec": 3600
+   }
+  ],
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "email": {
+     "type": "string",
+     "format": "email",
+     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+    },
+    "password": {
+     "type": "string",
+     "minLength": 8,
+     "maxLength": 72
+    },
+    "fullName": {
+     "default": "",
+     "type": "string"
+    },
+    "phoneNumber": {
+     "default": "",
+     "type": "string"
+    },
+    "relationshipLabel": {
+     "default": "",
+     "type": "string"
+    },
+    "inviteToken": {
+     "type": "string",
+     "minLength": 1
+    },
+    "language": {
+     "default": "en",
+     "type": "string",
+     "enum": [
+      "en",
+      "yo",
+      "ha",
+      "ig"
+     ]
+    }
+   },
+   "required": [
+    "email",
+    "password",
+    "inviteToken"
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/auth/register/health-worker",
+  "handler": "registerHealthWorker",
+  "auth": false,
+  "roles": null,
+  "limits": [
+   {
+    "name": "register",
+    "limit": 10,
+    "windowSec": 3600
+   }
+  ],
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "email": {
+     "type": "string",
+     "format": "email",
+     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+    },
+    "password": {
+     "type": "string",
+     "minLength": 8,
+     "maxLength": 72
+    },
+    "healthWorkerType": {
+     "type": "string",
+     "enum": [
+      "with_clinic",
+      "without_clinic"
+     ]
+    },
+    "fullName": {
+     "default": "",
+     "type": "string"
+    },
+    "phoneNumber": {
+     "default": "",
+     "type": "string"
+    },
+    "state": {
+     "default": "",
+     "type": "string"
+    },
+    "localGovernment": {
+     "default": "",
+     "type": "string"
+    },
+    "occupation": {
+     "default": "",
+     "type": "string"
+    },
+    "facilityName": {
+     "default": "",
+     "type": "string"
+    },
+    "facilityCode": {
+     "default": "",
+     "type": "string"
+    },
+    "language": {
+     "default": "en",
+     "type": "string",
+     "enum": [
+      "en",
+      "yo",
+      "ha",
+      "ig"
+     ]
+    }
+   },
+   "required": [
+    "email",
+    "password",
+    "healthWorkerType"
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/auth/login",
+  "handler": "login",
+  "auth": false,
+  "roles": null,
+  "limits": [
+   {
+    "name": "login-ip",
+    "limit": 40,
+    "windowSec": 900
+   },
+   {
+    "name": "login-email",
+    "limit": 12,
+    "windowSec": 900
+   }
+  ],
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "email": {
+     "type": "string",
+     "format": "email",
+     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+    },
+    "password": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "email",
+    "password"
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/auth/refresh",
+  "handler": "refresh",
+  "auth": false,
+  "roles": null,
+  "limits": [
+   {
+    "name": "refresh",
+    "limit": 60,
+    "windowSec": 900
+   }
+  ],
+  "params": [],
+  "query": [],
+  "body": {
+   "default": {},
+   "type": "object",
+   "properties": {
+    "refreshToken": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/auth/logout",
+  "handler": "logout",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/auth/logout-all",
+  "handler": "logoutAll",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/auth/sessions",
+  "handler": "listSessions",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/auth/sessions/{id}",
+  "handler": "revokeSession",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string",
+     "pattern": "^[a-f0-9]{24}$"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/auth/forgot-password",
+  "handler": "forgotPassword",
+  "auth": false,
+  "roles": null,
+  "limits": [
+   {
+    "name": "otp-send-ip",
+    "limit": 10,
+    "windowSec": 3600
+   },
+   {
+    "name": "otp-send-email",
+    "limit": 3,
+    "windowSec": 3600
+   }
+  ],
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "email": {
+     "type": "string",
+     "format": "email",
+     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+    }
+   },
+   "required": [
+    "email"
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/auth/verify-reset-otp",
+  "handler": "verifyResetOtp",
+  "auth": false,
+  "roles": null,
+  "limits": [
+   {
+    "name": "otp-try-ip",
+    "limit": 30,
+    "windowSec": 900
+   },
+   {
+    "name": "otp-try-email",
+    "limit": 15,
+    "windowSec": 900
+   }
+  ],
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "email": {
+     "type": "string",
+     "format": "email",
+     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+    },
+    "otp": {
+     "type": "string",
+     "pattern": "^\\d{4,8}$"
+    }
+   },
+   "required": [
+    "email",
+    "otp"
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/auth/reset-password",
+  "handler": "resetPassword",
+  "auth": false,
+  "roles": null,
+  "limits": [
+   {
+    "name": "otp-try-ip",
+    "limit": 30,
+    "windowSec": 900
+   },
+   {
+    "name": "otp-try-email",
+    "limit": 15,
+    "windowSec": 900
+   }
+  ],
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "email": {
+     "type": "string",
+     "format": "email",
+     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+    },
+    "otp": {
+     "type": "string",
+     "pattern": "^\\d{4,8}$"
+    },
+    "newPassword": {
+     "type": "string",
+     "minLength": 8,
+     "maxLength": 72
+    }
+   },
+   "required": [
+    "email",
+    "otp",
+    "newPassword"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/auth/me",
+  "handler": "me",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/auth/health-professionals",
+  "handler": "listHealthProfessionals",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/blogs",
+  "handler": "listPublishedBlogs",
+  "auth": false,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "category",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "maxLength": 60
+    }
+   },
+   {
+    "name": "language",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "en",
+      "yo",
+      "ha",
+      "ig"
+     ]
+    }
+   },
+   {
+    "name": "query",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/blogs/admin",
+  "handler": "listAdminBlogs",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "status",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "draft",
+      "scheduled",
+      "published",
+      "archived"
+     ]
+    }
+   },
+   {
+    "name": "query",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    }
+   },
+   {
+    "name": "deleted",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "true",
+      "false"
+     ]
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/blogs/admin",
+  "handler": "createAdminBlog",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "slug": {
+     "type": "string",
+     "maxLength": 80
+    },
+    "excerpt": {
+     "type": "string",
+     "maxLength": 500
+    },
+    "content": {
+     "type": "string",
+     "maxLength": 100000
+    },
+    "coverImage": {
+     "type": "string",
+     "maxLength": 2048
+    },
+    "category": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "language": {
+     "type": "string",
+     "enum": [
+      "en",
+      "yo",
+      "ha",
+      "ig"
+     ]
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "draft",
+      "scheduled",
+      "published"
+     ]
+    },
+    "scheduledFor": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   },
+   "required": [
+    "title"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/blogs/admin/{id}",
+  "handler": "getAdminBlog",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/blogs/admin/{id}",
+  "handler": "updateAdminBlog",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "slug": {
+     "type": "string",
+     "maxLength": 80
+    },
+    "excerpt": {
+     "type": "string",
+     "maxLength": 500
+    },
+    "content": {
+     "type": "string",
+     "maxLength": 100000
+    },
+    "coverImage": {
+     "type": "string",
+     "maxLength": 2048
+    },
+    "category": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "language": {
+     "type": "string",
+     "enum": [
+      "en",
+      "yo",
+      "ha",
+      "ig"
+     ]
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "draft",
+      "scheduled",
+      "published",
+      "archived"
+     ]
+    },
+    "scheduledFor": {
+     "nullable": true,
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   }
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/blogs/admin/{id}",
+  "handler": "deleteAdminBlog",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/blogs/admin/{id}/restore",
+  "handler": "restoreAdminBlog",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/blogs/admin/{id}/versions",
+  "handler": "listBlogVersions",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/blogs/admin/{id}/versions/{version}",
+  "handler": "getBlogVersion",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   },
+   {
+    "name": "version",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/blogs/admin/{id}/versions/{version}/restore",
+  "handler": "restoreBlogVersion",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   },
+   {
+    "name": "version",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/blogs/{slug}",
+  "handler": "getPublishedBlog",
+  "auth": false,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "slug",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/chat/messages",
+  "handler": "listMessages",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 50,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "before",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/chat/messages",
+  "handler": "createMessage",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "content": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2000
+    }
+   },
+   "required": [
+    "content"
+   ]
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/chat/messages",
+  "handler": "clearMessages",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/chat/messages/{id}",
+  "handler": "deleteMessage",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/chat/settings",
+  "handler": "getSettings",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/chat/settings",
+  "handler": "patchSettings",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "retentionDays": {
+     "anyOf": [
+      {
+       "type": "number",
+       "enum": [
+        7
+       ]
+      },
+      {
+       "type": "number",
+       "enum": [
+        30
+       ]
+      },
+      {
+       "type": "number",
+       "enum": [
+        90
+       ]
+      },
+      {
+       "type": "number",
+       "enum": [
+        365
+       ]
+      },
+      {
+       "type": "string",
+       "nullable": true,
+       "enum": [
+        null
+       ]
+      }
+     ]
+    }
+   },
+   "required": [
+    "retentionDays"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/community/posts",
+  "handler": "listCommunityPosts",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/community/posts",
+  "handler": "createCommunityPost",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "content": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4000
+    }
+   },
+   "required": [
+    "content"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/community/posts/{postId}",
+  "handler": "getCommunityPost",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "postId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/community/posts/{postId}",
+  "handler": "editCommunityPost",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "postId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "content": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4000
+    }
+   },
+   "required": [
+    "content"
+   ]
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/community/posts/{postId}",
+  "handler": "deleteCommunityPost",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "postId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/community/posts/{postId}/likes",
+  "handler": "toggleCommunityPostLike",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "postId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/community/posts/{postId}/report",
+  "handler": "reportPost",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "postId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "reason": {
+     "type": "string",
+     "enum": [
+      "spam",
+      "harassment",
+      "misinformation",
+      "inappropriate",
+      "privacy",
+      "self_harm",
+      "other"
+     ]
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 500
+    }
+   },
+   "required": [
+    "reason"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/community/posts/{postId}/comments",
+  "handler": "listComments",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "postId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/community/posts/{postId}/comments",
+  "handler": "addCommunityComment",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "postId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "content": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 1500
+    },
+    "parentCommentId": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "content"
+   ]
+  }
+ },
+ {
+  "method": "PATCH",
+  "path": "/community/comments/{commentId}",
+  "handler": "editComment",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "commentId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "content": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 1500
+    }
+   },
+   "required": [
+    "content"
+   ]
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/community/comments/{commentId}",
+  "handler": "deleteComment",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "commentId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/community/comments/{commentId}/report",
+  "handler": "reportComment",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "commentId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "reason": {
+     "type": "string",
+     "enum": [
+      "spam",
+      "harassment",
+      "misinformation",
+      "inappropriate",
+      "privacy",
+      "self_harm",
+      "other"
+     ]
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 500
+    }
+   },
+   "required": [
+    "reason"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/community/blocks",
+  "handler": "listBlocks",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/community/blocks",
+  "handler": "blockAccount",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "accountId": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "accountId"
+   ]
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/community/blocks/{accountId}",
+  "handler": "unblockAccount",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "accountId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/community/threads",
+  "handler": "listCommunityThreads",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/community/threads",
+  "handler": "createCommunityThread",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "maxLength": 160
+    },
+    "targetAccountId": {
+     "type": "string"
+    },
+    "content": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4000
+    }
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/community/threads/{threadId}/messages",
+  "handler": "listThreadMessages",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "threadId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 50,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "before",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/community/threads/{threadId}/messages",
+  "handler": "createThreadMessage",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "threadId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "content": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4000
+    }
+   },
+   "required": [
+    "content"
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/community/threads/{threadId}/read",
+  "handler": "markThreadRead",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "threadId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/community/messages/{messageId}",
+  "handler": "editMessage",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "messageId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "content": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4000
+    }
+   },
+   "required": [
+    "content"
+   ]
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/community/messages/{messageId}",
+  "handler": "deleteMessage",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "messageId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/community/messages/{messageId}/report",
+  "handler": "reportMessage",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "messageId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "reason": {
+     "type": "string",
+     "enum": [
+      "spam",
+      "harassment",
+      "misinformation",
+      "inappropriate",
+      "privacy",
+      "self_harm",
+      "other"
+     ]
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 500
+    }
+   },
+   "required": [
+    "reason"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/community/health-workers",
+  "handler": "listCommunityHealthWorkers",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "query",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/community/health-workers/{workerId}/follow",
+  "handler": "toggleHealthWorkerFollow",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "workerId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/dashboard/summary",
+  "handler": "getDashboardSummary",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/dashboard/summary",
+  "handler": "updateDashboardState",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/dashboard/checklist/{itemId}/toggle",
+  "handler": "toggleChecklistItem",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "itemId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/healthworker/dashboard",
+  "handler": "getHealthWorkerDashboardSummary",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/healthworker/upcoming",
+  "handler": "getUpcomingVisits",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/healthworker/patients",
+  "handler": "listPatients",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "query",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   {
+    "name": "stage",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "maxLength": 60
+    }
+   },
+   {
+    "name": "risk",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "safe",
+      "monitor",
+      "urgent",
+      "unassessed"
+     ]
+    }
+   },
+   {
+    "name": "sort",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": "name",
+     "type": "string",
+     "enum": [
+      "name",
+      "recent",
+      "risk"
+     ]
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/healthworker/patients",
+  "handler": "createPatient",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "pregnancyStage": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "patientVisitDate": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "antinentalVisitDate": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "contact": {
+     "type": "string",
+     "pattern": "^\\+?[0-9][0-9 ()-]{6,19}$"
+    }
+   },
+   "required": [
+    "name",
+    "contact"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/healthworker/patients/{patientId}",
+  "handler": "getPatient",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "patientId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/healthworker/patients/{patientId}",
+  "handler": "patchPatient",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "patientId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "contact": {
+     "type": "string",
+     "pattern": "^\\+?[0-9][0-9 ()-]{6,19}$"
+    },
+    "pregnancyStage": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "antinentalVisitDate": {
+     "nullable": true,
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "patientVisitDate": {
+     "nullable": true,
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "careGrantId": {
+     "nullable": true,
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/healthworker/patients/{patientId}",
+  "handler": "archivePatient",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "patientId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/healthworker/patients/{patientId}/healthlogs",
+  "handler": "listHealthLogs",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "patientId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "risk",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "safe",
+      "monitor",
+      "urgent"
+     ]
+    }
+   },
+   {
+    "name": "from",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   },
+   {
+    "name": "to",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/healthworker/patients/{patientId}/healthlogs",
+  "handler": "addHealthLog",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "patientId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "pregnancyStage": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "visitDate": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "riskStatus": {
+     "type": "string",
+     "enum": [
+      "safe",
+      "monitor",
+      "urgent"
+     ]
+    },
+    "medicalHistory": {
+     "type": "string",
+     "maxLength": 4000
+    },
+    "temperature": {
+     "type": "number",
+     "minimum": 25,
+     "maximum": 45
+    },
+    "weight": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 400
+    },
+    "bloodLevel": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 30
+    },
+    "bloodPressure": {
+     "type": "string",
+     "pattern": "^\\d{2,3}\\/\\d{2,3}$"
+    }
+   },
+   "required": [
+    "riskStatus"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/healthworker/patients/{patientId}/healthlogs/{logId}",
+  "handler": "getHealthLog",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "patientId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   },
+   {
+    "name": "logId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/healthworker/patients/{patientId}/healthlogs/{logId}",
+  "handler": "correctHealthLog",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "patientId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   },
+   {
+    "name": "logId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "riskStatus": {
+     "type": "string",
+     "enum": [
+      "safe",
+      "monitor",
+      "urgent"
+     ]
+    },
+    "medicalHistory": {
+     "type": "string",
+     "maxLength": 4000
+    },
+    "visitDate": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "pregnancyStage": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "temperature": {
+     "type": "number",
+     "minimum": 25,
+     "maximum": 45
+    },
+    "weight": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 400
+    },
+    "bloodLevel": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 30
+    },
+    "bloodPressure": {
+     "type": "string",
+     "pattern": "^\\d{2,3}\\/\\d{2,3}$"
+    }
+   }
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/healthworker/patients/{patientId}/healthlogs/{logId}",
+  "handler": "archiveHealthLog",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "patientId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   },
+   {
+    "name": "logId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/healthworker/visits",
+  "handler": "listWorkerVisits",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "status",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "planned",
+      "completed",
+      "cancelled"
+     ]
+    }
+   },
+   {
+    "name": "patientId",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string"
+    }
+   },
+   {
+    "name": "from",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   },
+   {
+    "name": "to",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   },
+   {
+    "name": "order",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": "asc",
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ]
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/healthworker/visits",
+  "handler": "createWorkerVisit",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "visitDate": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "planned",
+      "completed"
+     ]
+    },
+    "visitType": {
+     "type": "string",
+     "enum": [
+      "anc",
+      "postnatal",
+      "emergency",
+      "other"
+     ]
+    },
+    "notes": {
+     "type": "string",
+     "maxLength": 2000
+    },
+    "contact": {
+     "type": "string",
+     "pattern": "^\\+?[0-9][0-9 ()-]{6,19}$"
+    },
+    "antinentalVisitDate": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "patientId": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "patientId"
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/healthworker/patients/{patientId}/visits",
+  "handler": "createWorkerVisit",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "patientId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "visitDate": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "planned",
+      "completed"
+     ]
+    },
+    "visitType": {
+     "type": "string",
+     "enum": [
+      "anc",
+      "postnatal",
+      "emergency",
+      "other"
+     ]
+    },
+    "notes": {
+     "type": "string",
+     "maxLength": 2000
+    },
+    "contact": {
+     "type": "string",
+     "pattern": "^\\+?[0-9][0-9 ()-]{6,19}$"
+    },
+    "antinentalVisitDate": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/healthworker/visits/{visitId}",
+  "handler": "getWorkerVisit",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "visitId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/healthworker/visits/{visitId}",
+  "handler": "updateWorkerVisit",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "visitId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "visitDate": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "visitType": {
+     "type": "string",
+     "enum": [
+      "anc",
+      "postnatal",
+      "emergency",
+      "other"
+     ]
+    },
+    "notes": {
+     "type": "string",
+     "maxLength": 2000
+    },
+    "contact": {
+     "type": "string",
+     "pattern": "^\\+?[0-9][0-9 ()-]{6,19}$"
+    },
+    "antinentalVisitDate": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   }
+  }
+ },
+ {
+  "method": "PATCH",
+  "path": "/healthworker/visits/{visitId}/status",
+  "handler": "setWorkerVisitStatus",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "visitId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "status": {
+     "type": "string",
+     "enum": [
+      "planned",
+      "completed",
+      "cancelled"
+     ]
+    },
+    "reason": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "visitDate": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   },
+   "required": [
+    "status"
+   ]
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/healthworker/visits/{visitId}",
+  "handler": "archiveWorkerVisit",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "visitId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/healthworker/care-requests",
+  "handler": "redeemCareCode",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "code": {
+     "type": "string",
+     "pattern": "^[A-Z0-9]{6,12}$"
+    },
+    "patientId": {
+     "type": "string"
+    },
+    "scopes": {
+     "minItems": 1,
+     "maxItems": 5,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "profile",
+       "pregnancy",
+       "vitals",
+       "visits",
+       "observations_write"
+      ]
+     }
+    }
+   },
+   "required": [
+    "code"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/healthworker/care-team",
+  "handler": "listMyCareTeams",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/healthworker/care-team/{grantId}",
+  "handler": "getSharedOverview",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "grantId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/healthworker/care-team/{grantId}",
+  "handler": "leaveCareTeam",
+  "auth": true,
+  "roles": [
+   "health_worker"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "grantId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/emergency/hospitals",
+  "handler": "listNearbyHospitals",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "latitude",
+    "in": "query",
+    "required": true,
+    "schema": {
+     "type": "number",
+     "minimum": -90,
+     "maximum": 90
+    }
+   },
+   {
+    "name": "longitude",
+    "in": "query",
+    "required": true,
+    "schema": {
+     "type": "number",
+     "minimum": -180,
+     "maximum": 180
+    }
+   },
+   {
+    "name": "radiusKm",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 5,
+     "type": "number",
+     "minimum": 1,
+     "maximum": 25
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/emergency/alerts",
+  "handler": "createAlert",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "confirmed": {
+     "type": "boolean",
+     "enum": [
+      true
+     ]
+    },
+    "idempotencyKey": {
+     "type": "string",
+     "maxLength": 80
+    },
+    "message": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "location": {
+     "type": "object",
+     "properties": {
+      "latitude": {
+       "type": "number",
+       "minimum": -90,
+       "maximum": 90
+      },
+      "longitude": {
+       "type": "number",
+       "minimum": -180,
+       "maximum": 180
+      },
+      "accuracyMeters": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100000
+      }
+     },
+     "required": [
+      "latitude",
+      "longitude"
+     ]
+    },
+    "contactIds": {
+     "minItems": 1,
+     "maxItems": 10,
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "confirmed"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/emergency/alerts",
+  "handler": "listAlerts",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/emergency/alerts/{id}",
+  "handler": "getAlert",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/profile",
+  "handler": "patchProfile",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "fullName": {
+     "type": "string"
+    },
+    "phoneNumber": {
+     "type": "string"
+    },
+    "address": {
+     "type": "string"
+    },
+    "profilePicture": {
+     "type": "string",
+     "format": "uri"
+    },
+    "state": {
+     "type": "string"
+    },
+    "localGovernment": {
+     "type": "string"
+    },
+    "occupation": {
+     "type": "string"
+    },
+    "facilityName": {
+     "type": "string"
+    },
+    "facilityCode": {
+     "type": "string"
+    },
+    "weeklyVisitTarget": {
+     "nullable": true,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    },
+    "relationshipLabel": {
+     "type": "string"
+    },
+    "emergencyContacts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "default": "",
+        "type": "string"
+       },
+       "phoneNumber": {
+        "default": "",
+        "type": "string"
+       },
+       "relationship": {
+        "default": "",
+        "type": "string"
+       }
+      }
+     }
+    },
+    "dueDate": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+      },
+      {
+       "type": "string",
+       "enum": [
+        ""
+       ]
+      }
+     ]
+    },
+    "lastPeriodDate": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+      },
+      {
+       "type": "string",
+       "enum": [
+        ""
+       ]
+      }
+     ]
+    },
+    "babyName": {
+     "type": "string"
+    },
+    "babyNickname": {
+     "type": "string"
+    },
+    "babyBirthDate": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+      },
+      {
+       "type": "string",
+       "enum": [
+        ""
+       ]
+      }
+     ]
+    },
+    "babyBirthWeight": {
+     "type": "string"
+    },
+    "babyBirthHospital": {
+     "type": "string"
+    },
+    "healthConcerns": {
+     "type": "string"
+    },
+    "pregnancyWeek": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 45
+    }
+   }
+  }
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/password",
+  "handler": "changePassword",
+  "auth": true,
+  "roles": null,
+  "limits": [
+   {
+    "name": "change-password",
+    "limit": 10,
+    "windowSec": 3600
+   }
+  ],
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "oldPassword": {
+     "type": "string",
+     "minLength": 1
+    },
+    "newPassword": {
+     "type": "string",
+     "minLength": 8,
+     "maxLength": 72
+    }
+   },
+   "required": [
+    "oldPassword",
+    "newPassword"
+   ]
+  }
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/language",
+  "handler": "patchLanguage",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "language": {
+     "default": "en",
+     "type": "string",
+     "enum": [
+      "en",
+      "yo",
+      "ha",
+      "ig"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/mother-type",
+  "handler": "patchMotherType",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "motherType": {
+     "type": "string",
+     "enum": [
+      "pregnant",
+      "postpartum"
+     ]
+    }
+   },
+   "required": [
+    "motherType"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/me/notifications",
+  "handler": "listNotifications",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "filter",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": "all",
+     "type": "string",
+     "enum": [
+      "all",
+      "unread"
+     ]
+    }
+   },
+   {
+    "name": "category",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "emergency",
+      "care_team",
+      "partner_update",
+      "visit",
+      "medication",
+      "community",
+      "account_security",
+      "education"
+     ]
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/me/notifications/unread-count",
+  "handler": "unreadCount",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/me/notifications/read-all",
+  "handler": "readAll",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "default": {},
+   "type": "object",
+   "properties": {
+    "category": {
+     "type": "string",
+     "enum": [
+      "emergency",
+      "care_team",
+      "partner_update",
+      "visit",
+      "medication",
+      "community",
+      "account_security",
+      "education"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/notifications/{id}/read",
+  "handler": "setRead",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "default": {},
+   "type": "object",
+   "properties": {
+    "read": {
+     "default": true,
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/me/notifications/{id}",
+  "handler": "deleteNotification",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/me/notification-preferences",
+  "handler": "getPreferences",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/notification-preferences",
+  "handler": "patchPreferences",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "categories": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "properties": {
+       "push": {
+        "type": "boolean"
+       },
+       "email": {
+        "type": "boolean"
+       },
+       "sms": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "quietHours": {
+     "type": "object",
+     "properties": {
+      "enabled": {
+       "type": "boolean"
+      },
+      "start": {
+       "type": "string",
+       "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+      },
+      "end": {
+       "type": "string",
+       "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+      }
+     }
+    },
+    "timeZone": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/me/notification-tokens",
+  "handler": "listTokens",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/notification-tokens/{id}",
+  "handler": "patchToken",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "enabled": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "enabled"
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/me/notification-tokens",
+  "handler": "createNotificationToken",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "platform": {
+     "type": "string",
+     "enum": [
+      "ios",
+      "android",
+      "web"
+     ]
+    },
+    "expoPushToken": {
+     "type": "string",
+     "minLength": 1
+    },
+    "deviceId": {
+     "default": "",
+     "type": "string"
+    },
+    "enabled": {
+     "default": true,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "platform",
+    "expoPushToken"
+   ]
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/me/notification-tokens/{id}",
+  "handler": "deleteNotificationToken",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/onboarding",
+  "handler": "patchOnboarding",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "onboardingCompleted": {
+     "type": "boolean"
+    },
+    "quickSetupSelections": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "supportCircle": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "currentStep": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "flow": {
+     "type": "string"
+    },
+    "draft": {}
+   },
+   "required": [
+    "onboardingCompleted"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/me/pregnancies",
+  "handler": "listPregnancies",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/me/pregnancies",
+  "handler": "createPregnancy",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "dueDate": {
+     "nullable": true,
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "lastPeriodDate": {
+     "nullable": true,
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "antenatalProvider": {
+     "type": "string",
+     "maxLength": 120
+    }
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/me/pregnancies/{id}",
+  "handler": "getPregnancy",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/pregnancies/{id}",
+  "handler": "patchPregnancy",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "dueDate": {
+     "nullable": true,
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "lastPeriodDate": {
+     "nullable": true,
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "antenatalProvider": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "stage": {
+     "type": "string",
+     "enum": [
+      "ended"
+     ]
+    },
+    "outcome": {
+     "type": "string",
+     "enum": [
+      "live_birth",
+      "loss",
+      "other"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/me/pregnancies/{id}/babies",
+  "handler": "listBabies",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/me/pregnancies/{id}/babies",
+  "handler": "createBaby",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "legalName": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "preferredName": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "gender": {
+     "type": "string",
+     "enum": [
+      "",
+      "female",
+      "male",
+      "other",
+      "unknown"
+     ]
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "expected",
+      "born",
+      "stillborn",
+      "deceased"
+     ]
+    },
+    "birthDate": {
+     "nullable": true,
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "birthWeightGrams": {
+     "nullable": true,
+     "type": "integer",
+     "minimum": 300,
+     "maximum": 7000
+    },
+    "birthHospital": {
+     "type": "string",
+     "maxLength": 160
+    }
+   }
+  }
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/pregnancies/{id}/babies/{babyId}",
+  "handler": "patchBaby",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   },
+   {
+    "name": "babyId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "legalName": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "preferredName": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "gender": {
+     "type": "string",
+     "enum": [
+      "",
+      "female",
+      "male",
+      "other",
+      "unknown"
+     ]
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "expected",
+      "born",
+      "stillborn",
+      "deceased"
+     ]
+    },
+    "birthDate": {
+     "nullable": true,
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "birthWeightGrams": {
+     "nullable": true,
+     "type": "integer",
+     "minimum": 300,
+     "maximum": 7000
+    },
+    "birthHospital": {
+     "type": "string",
+     "maxLength": 160
+    }
+   }
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/me/pregnancies/{id}/babies/{babyId}",
+  "handler": "deleteBaby",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   },
+   {
+    "name": "babyId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/me/partner-updates",
+  "handler": "sendPartnerUpdate",
+  "auth": true,
+  "roles": [
+   "partner"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "default": "support",
+     "type": "string",
+     "enum": [
+      "support",
+      "appointment_suggestion",
+      "checklist_suggestion"
+     ]
+    },
+    "message": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 1000
+    },
+    "idempotencyKey": {
+     "type": "string",
+     "maxLength": 80
+    },
+    "suggestion": {
+     "type": "object",
+     "properties": {
+      "scheduledFor": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+      },
+      "serviceType": {
+       "type": "string",
+       "maxLength": 120
+      },
+      "hospitalName": {
+       "type": "string",
+       "maxLength": 160
+      },
+      "healthcareProvider": {
+       "type": "string",
+       "maxLength": 120
+      },
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 140
+      }
+     }
+    }
+   },
+   "required": [
+    "message"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/me/partner-updates",
+  "handler": "listPartnerUpdates",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "status",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "sent",
+      "accepted",
+      "rejected"
+     ]
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/me/partner-updates/{id}",
+  "handler": "withdrawPartnerUpdate",
+  "auth": true,
+  "roles": [
+   "partner"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/me/partner-updates/{id}/respond",
+  "handler": "respondToUpdate",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "decision": {
+     "type": "string",
+     "enum": [
+      "accept",
+      "reject"
+     ]
+    }
+   },
+   "required": [
+    "decision"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/me/emergency-contacts",
+  "handler": "listContacts",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/me/emergency-contacts",
+  "handler": "createContact",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "relationship": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "phone": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^\\+?[0-9][0-9 ()-]{6,19}$"
+      },
+      {
+       "type": "string",
+       "enum": [
+        ""
+       ]
+      }
+     ]
+    },
+    "email": {
+     "anyOf": [
+      {
+       "type": "string",
+       "maxLength": 200,
+       "format": "email",
+       "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+      },
+      {
+       "type": "string",
+       "enum": [
+        ""
+       ]
+      }
+     ]
+    },
+    "order": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "contactInformed": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  }
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/emergency-contacts/{id}",
+  "handler": "updateContact",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "relationship": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "phone": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^\\+?[0-9][0-9 ()-]{6,19}$"
+      },
+      {
+       "type": "string",
+       "enum": [
+        ""
+       ]
+      }
+     ]
+    },
+    "email": {
+     "anyOf": [
+      {
+       "type": "string",
+       "maxLength": 200,
+       "format": "email",
+       "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+      },
+      {
+       "type": "string",
+       "enum": [
+        ""
+       ]
+      }
+     ]
+    },
+    "order": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "contactInformed": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/me/emergency-contacts/{id}",
+  "handler": "deleteContact",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/me/care-codes",
+  "handler": "createCareCode",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "default": {},
+   "type": "object",
+   "properties": {
+    "scopes": {
+     "minItems": 1,
+     "maxItems": 5,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "profile",
+       "pregnancy",
+       "vitals",
+       "visits",
+       "observations_write"
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/me/care-requests",
+  "handler": "listCareRequests",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/me/care-requests/{id}/approve",
+  "handler": "approveCareRequest",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "default": {},
+   "type": "object",
+   "properties": {
+    "grantedScopes": {
+     "minItems": 1,
+     "maxItems": 5,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "profile",
+       "pregnancy",
+       "vitals",
+       "visits",
+       "observations_write"
+      ]
+     }
+    },
+    "isLead": {
+     "type": "boolean"
+    },
+    "expiresAt": {
+     "nullable": true,
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   }
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/me/care-requests/{id}/decline",
+  "handler": "declineCareRequest",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/me/care-team",
+  "handler": "listCareTeam",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "pregnancyId",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/me/care-team",
+  "handler": "revokeAllCareMembers",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "pregnancyId",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/care-team/{id}",
+  "handler": "updateCareMember",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "grantedScopes": {
+     "minItems": 1,
+     "maxItems": 5,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "profile",
+       "pregnancy",
+       "vitals",
+       "visits",
+       "observations_write"
+      ]
+     }
+    },
+    "isLead": {
+     "type": "boolean"
+    },
+    "expiresAt": {
+     "nullable": true,
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   }
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/me/care-team/{id}",
+  "handler": "revokeCareMember",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/me/checklist-items",
+  "handler": "listChecklist",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "date",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/me/checklist-items",
+  "handler": "createChecklistItem",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "label": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 140
+    },
+    "iconKey": {
+     "type": "string",
+     "maxLength": 40
+    }
+   },
+   "required": [
+    "label"
+   ]
+  }
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/checklist-items/{id}",
+  "handler": "patchChecklistItem",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "label": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 140
+    },
+    "iconKey": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "order": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1000
+    },
+    "completed": {
+     "type": "boolean"
+    },
+    "date": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+   }
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/me/checklist-items/{id}",
+  "handler": "deleteChecklistItem",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/me/medication-reminders",
+  "handler": "list",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "enabled",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "true",
+      "false"
+     ]
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/me/medication-reminders",
+  "handler": "create",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "dosage": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "timeLabel": {
+     "type": "string",
+     "maxLength": 20
+    },
+    "timeOfDay": {
+     "type": "string",
+     "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+    },
+    "timeZone": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "startDate": {
+     "nullable": true,
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "endDate": {
+     "nullable": true,
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "enabled": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "title"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/me/medication-reminders/{id}",
+  "handler": "get",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/medication-reminders/{id}",
+  "handler": "update",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "dosage": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "timeLabel": {
+     "type": "string",
+     "maxLength": 20
+    },
+    "timeOfDay": {
+     "type": "string",
+     "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+    },
+    "timeZone": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "startDate": {
+     "nullable": true,
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "endDate": {
+     "nullable": true,
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "enabled": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/me/medication-reminders/{id}",
+  "handler": "remove",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/me/vitals",
+  "handler": "list",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "from",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   },
+   {
+    "name": "to",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/me/vitals",
+  "handler": "create",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "systolic": {
+     "nullable": true,
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 260
+    },
+    "diastolic": {
+     "nullable": true,
+     "type": "integer",
+     "minimum": 30,
+     "maximum": 180
+    },
+    "weightKg": {
+     "nullable": true,
+     "type": "number",
+     "minimum": 20,
+     "maximum": 300
+    },
+    "temperatureC": {
+     "nullable": true,
+     "type": "number",
+     "minimum": 30,
+     "maximum": 43
+    },
+    "hemoglobinGdl": {
+     "nullable": true,
+     "type": "number",
+     "minimum": 2,
+     "maximum": 25
+    },
+    "measuredAt": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 500
+    }
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/me/vitals/{id}",
+  "handler": "get",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/vitals/{id}",
+  "handler": "update",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "systolic": {
+     "nullable": true,
+     "type": "integer",
+     "minimum": 50,
+     "maximum": 260
+    },
+    "diastolic": {
+     "nullable": true,
+     "type": "integer",
+     "minimum": 30,
+     "maximum": 180
+    },
+    "weightKg": {
+     "nullable": true,
+     "type": "number",
+     "minimum": 20,
+     "maximum": 300
+    },
+    "temperatureC": {
+     "nullable": true,
+     "type": "number",
+     "minimum": 30,
+     "maximum": 43
+    },
+    "hemoglobinGdl": {
+     "nullable": true,
+     "type": "number",
+     "minimum": 2,
+     "maximum": 25
+    },
+    "measuredAt": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 500
+    }
+   }
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/me/vitals/{id}",
+  "handler": "remove",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/me/meals",
+  "handler": "list",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "category",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "Breakfast",
+      "Lunch",
+      "Dinner",
+      "Snack"
+     ]
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/me/meals",
+  "handler": "create",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "category": {
+     "type": "string",
+     "enum": [
+      "Breakfast",
+      "Lunch",
+      "Dinner",
+      "Snack"
+     ]
+    },
+    "meal": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "weight": {
+     "type": "string",
+     "maxLength": 30
+    },
+    "macroA": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "macroB": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "macroC": {
+     "type": "string",
+     "maxLength": 40
+    }
+   },
+   "required": [
+    "meal"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/me/meals/{id}",
+  "handler": "get",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/meals/{id}",
+  "handler": "update",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "category": {
+     "type": "string",
+     "enum": [
+      "Breakfast",
+      "Lunch",
+      "Dinner",
+      "Snack"
+     ]
+    },
+    "meal": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "weight": {
+     "type": "string",
+     "maxLength": 30
+    },
+    "macroA": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "macroB": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "macroC": {
+     "type": "string",
+     "maxLength": 40
+    }
+   }
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/me/meals/{id}",
+  "handler": "remove",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/me/journal-entries",
+  "handler": "list",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/me/journal-entries",
+  "handler": "create",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "body": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 5000
+    },
+    "mood": {
+     "type": "string",
+     "maxLength": 30
+    }
+   },
+   "required": [
+    "body"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/me/journal-entries/{id}",
+  "handler": "get",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/me/journal-entries/{id}",
+  "handler": "update",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "body": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 5000
+    },
+    "mood": {
+     "type": "string",
+     "maxLength": 30
+    }
+   }
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/me/journal-entries/{id}",
+  "handler": "remove",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/visits",
+  "handler": "listVisits",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "status",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "scheduled",
+      "completed",
+      "cancelled"
+     ]
+    }
+   },
+   {
+    "name": "from",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   },
+   {
+    "name": "to",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   },
+   {
+    "name": "order",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": "asc",
+     "type": "string",
+     "enum": [
+      "asc",
+      "desc"
+     ]
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/visits",
+  "handler": "createVisit",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "serviceType": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "hospitalName": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 160
+    },
+    "healthcareProvider": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "scheduledFor": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "durationMinutes": {
+     "type": "integer",
+     "minimum": 5,
+     "maximum": 360
+    },
+    "notes": {
+     "type": "string",
+     "maxLength": 2000
+    },
+    "checklist": {
+     "maxItems": 30,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 140
+     }
+    }
+   },
+   "required": [
+    "serviceType",
+    "hospitalName",
+    "healthcareProvider",
+    "scheduledFor"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/visits/{visitId}",
+  "handler": "getVisit",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "visitId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/visits/{visitId}",
+  "handler": "updateVisit",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "visitId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "serviceType": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "hospitalName": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 160
+    },
+    "healthcareProvider": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "scheduledFor": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    },
+    "durationMinutes": {
+     "type": "integer",
+     "minimum": 5,
+     "maximum": 360
+    },
+    "notes": {
+     "type": "string",
+     "maxLength": 2000
+    },
+    "checklist": {
+     "maxItems": 30,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 140
+     }
+    }
+   }
+  }
+ },
+ {
+  "method": "PATCH",
+  "path": "/visits/{visitId}/status",
+  "handler": "setVisitStatus",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "visitId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "status": {
+     "type": "string",
+     "enum": [
+      "scheduled",
+      "completed",
+      "cancelled"
+     ]
+    },
+    "reason": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "scheduledFor": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   },
+   "required": [
+    "status"
+   ]
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/visits/{visitId}",
+  "handler": "deleteVisit",
+  "auth": true,
+  "roles": null,
+  "limits": null,
+  "params": [
+   {
+    "name": "visitId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/partner-invites",
+  "handler": "listPartnerInvites",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/partner-invites",
+  "handler": "createPartnerInvite",
+  "auth": true,
+  "roles": null,
+  "limits": [
+   {
+    "name": "invite-create",
+    "limit": 5,
+    "windowSec": 86400
+   }
+  ],
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "invitedEmail": {
+     "type": "string",
+     "format": "email",
+     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+    }
+   }
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/partner-invites/link",
+  "handler": "leaveMother",
+  "auth": true,
+  "roles": [
+   "partner"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/partner-invites/partners/{accountId}",
+  "handler": "removePartner",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "accountId",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string",
+     "pattern": "^[a-f0-9]{24}$"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/partner-invites/{id}",
+  "handler": "revokePartnerInvite",
+  "auth": true,
+  "roles": [
+   "mother"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string",
+     "pattern": "^[a-f0-9]{24}$"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/partner-invites/{token}",
+  "handler": "getPartnerInvite",
+  "auth": false,
+  "roles": null,
+  "limits": [
+   {
+    "name": "invite-lookup",
+    "limit": 20,
+    "windowSec": 900
+   }
+  ],
+  "params": [
+   {
+    "name": "token",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string",
+     "minLength": 4,
+     "maxLength": 40
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/partner-invites/{token}/accept",
+  "handler": "acceptPartnerInvite",
+  "auth": true,
+  "roles": null,
+  "limits": [
+   {
+    "name": "invite-accept",
+    "limit": 10,
+    "windowSec": 900
+   }
+  ],
+  "params": [
+   {
+    "name": "token",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string",
+     "minLength": 4,
+     "maxLength": 40
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/auth/login",
+  "handler": "adminLogin",
+  "auth": false,
+  "roles": null,
+  "limits": [
+   {
+    "name": "admin-login-ip",
+    "limit": 20,
+    "windowSec": 900
+   },
+   {
+    "name": "admin-login-email",
+    "limit": 8,
+    "windowSec": 900
+   }
+  ],
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "email": {
+     "type": "string",
+     "format": "email",
+     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+    },
+    "password": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "email",
+    "password"
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/admin/auth/forgot-password",
+  "handler": "adminForgotPassword",
+  "auth": false,
+  "roles": null,
+  "limits": [
+   {
+    "name": "otp-send-ip",
+    "limit": 10,
+    "windowSec": 3600
+   },
+   {
+    "name": "otp-send-email",
+    "limit": 3,
+    "windowSec": 3600
+   }
+  ],
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "email": {
+     "type": "string",
+     "format": "email",
+     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+    }
+   },
+   "required": [
+    "email"
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/admin/auth/reset-password",
+  "handler": "adminResetPassword",
+  "auth": false,
+  "roles": null,
+  "limits": [
+   {
+    "name": "otp-try-ip",
+    "limit": 30,
+    "windowSec": 900
+   },
+   {
+    "name": "otp-try-email",
+    "limit": 15,
+    "windowSec": 900
+   }
+  ],
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "email": {
+     "type": "string",
+     "format": "email",
+     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+    },
+    "otp": {
+     "type": "string",
+     "pattern": "^\\d{4,8}$"
+    },
+    "newPassword": {
+     "type": "string",
+     "minLength": 8,
+     "maxLength": 72
+    }
+   },
+   "required": [
+    "email",
+    "otp",
+    "newPassword"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/admin/me",
+  "handler": "adminMe",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/admins",
+  "handler": "createAdmin",
+  "auth": true,
+  "roles": [
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "email": {
+     "type": "string",
+     "format": "email",
+     "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+    },
+    "password": {
+     "type": "string",
+     "minLength": 8,
+     "maxLength": 72
+    },
+    "fullName": {
+     "type": "string",
+     "minLength": 1
+    },
+    "adminRole": {
+     "default": "admin",
+     "type": "string",
+     "enum": [
+      "admin",
+      "super_admin"
+     ]
+    },
+    "permissions": {
+     "default": [],
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "email",
+    "password",
+    "fullName"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/admin/admins",
+  "handler": "listAdmins",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/admins/{id}",
+  "handler": "updateAdmin",
+  "auth": true,
+  "roles": [
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "fullName": {
+     "type": "string"
+    },
+    "permissions": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "pending_onboarding",
+      "active",
+      "suspended"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/accounts/{id}/status",
+  "handler": "updateAccountStatus",
+  "auth": true,
+  "roles": [
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "status": {
+     "type": "string",
+     "enum": [
+      "pending_onboarding",
+      "active",
+      "suspended"
+     ]
+    },
+    "reason": {
+     "type": "string",
+     "maxLength": 300
+    }
+   },
+   "required": [
+    "status"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/admin/overview",
+  "handler": "overview",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/accounts",
+  "handler": "listAccounts",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "role",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "mother",
+      "partner",
+      "health_worker",
+      "admin",
+      "super_admin"
+     ]
+    }
+   },
+   {
+    "name": "status",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "pending_onboarding",
+      "active",
+      "suspended"
+     ]
+    }
+   },
+   {
+    "name": "query",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/accounts/{id}",
+  "handler": "getAccount",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/accounts/{id}/community-mute",
+  "handler": "muteAccount",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "days": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 365
+    },
+    "reason": {
+     "type": "string",
+     "maxLength": 300
+    }
+   },
+   "required": [
+    "days"
+   ]
+  }
+ },
+ {
+  "method": "DELETE",
+  "path": "/admin/accounts/{id}/community-mute",
+  "handler": "unmuteAccount",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/moderation/reports",
+  "handler": "listReports",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "status",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": "open",
+     "type": "string",
+     "enum": [
+      "open",
+      "actioned",
+      "dismissed"
+     ]
+    }
+   },
+   {
+    "name": "targetType",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "post",
+      "comment",
+      "message"
+     ]
+    }
+   }
+  ],
+  "body": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/moderation/reports/{id}/resolve",
+  "handler": "resolveReport",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "dismiss",
+      "remove"
+     ]
+    },
+    "muteDays": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 90
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 500
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "method": "PATCH",
+  "path": "/admin/moderation/content/{targetType}/{id}",
+  "handler": "setContentModeration",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [
+   {
+    "name": "targetType",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "post",
+      "comment",
+      "message"
+     ]
+    }
+   },
+   {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "query": [],
+  "body": {
+   "type": "object",
+   "properties": {
+    "status": {
+     "type": "string",
+     "enum": [
+      "visible",
+      "removed"
+     ]
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 500
+    }
+   },
+   "required": [
+    "status"
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/admin/audit-events",
+  "handler": "listAuditEvents",
+  "auth": true,
+  "roles": [
+   "admin",
+   "super_admin"
+  ],
+  "limits": null,
+  "params": [],
+  "query": [
+   {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 1,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   {
+    "name": "limit",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "default": 20,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   {
+    "name": "action",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "maxLength": 60
+    }
+   },
+   {
+    "name": "actor",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string"
+    }
+   },
+   {
+    "name": "from",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   },
+   {
+    "name": "to",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    }
+   }
+  ],
+  "body": null
+ }
+]

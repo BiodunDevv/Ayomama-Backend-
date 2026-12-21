@@ -1,4 +1,7 @@
+import { replaceContacts } from "../services/emergencyContacts.js";
 import bcrypt from "bcryptjs";
+import Account from "../../models/Account.js";
+import { emitEvent } from "../../messaging/outbox.js";
 import Appointment from "../../models/Appointment.js";
 import BlogPost from "../../models/BlogPost.js";
 import HealthWorkerProfile from "../../models/HealthWorkerProfile.js";
@@ -8,6 +11,7 @@ import PartnerProfile from "../../models/PartnerProfile.js";
 import { sendProblem, sendSuccess } from "../../utils/problem.js";
 import { serializeAccount } from "../utils/profileResolver.js";
 import { buildMotherContext, getLinkedMotherAccountId } from "../utils/motherContext.js";
+import { syncProfileToPregnancy } from "../services/pregnancy.js";
 
 export async function patchProfile(req, res) {
   const payload = req.validated.body;
@@ -29,13 +33,13 @@ export async function patchProfile(req, res) {
 
   switch (account.role) {
     case "mother":
+      if (typeof payload.emergencyContacts !== "undefined") await replaceContacts(account._id, payload.emergencyContacts);
       await MotherProfile.findOneAndUpdate(
         { account: account._id },
         {
           ...(typeof payload.fullName !== "undefined" ? { fullName: payload.fullName } : {}),
           ...(typeof payload.phoneNumber !== "undefined" ? { phoneNumber: payload.phoneNumber } : {}),
           ...(typeof payload.address !== "undefined" ? { address: payload.address } : {}),
-          ...(typeof payload.emergencyContacts !== "undefined" ? { emergencyContacts: payload.emergencyContacts } : {}),
           ...(typeof payload.dueDate !== "undefined" ? { dueDate: payload.dueDate || null } : {}),
           ...(typeof payload.lastPeriodDate !== "undefined" ? { lastPeriodDate: payload.lastPeriodDate || null } : {}),
           ...(typeof payload.babyName !== "undefined" ? { babyName: payload.babyName } : {}),
@@ -47,6 +51,7 @@ export async function patchProfile(req, res) {
           ...(typeof payload.pregnancyWeek !== "undefined" ? { pregnancyWeek: payload.pregnancyWeek } : {}),
         },
       );
+      await syncProfileToPregnancy(account._id, payload);
       break;
     case "partner":
       await PartnerProfile.findOneAndUpdate(
@@ -69,6 +74,7 @@ export async function patchProfile(req, res) {
           ...(typeof payload.occupation !== "undefined" ? { occupation: payload.occupation } : {}),
           ...(typeof payload.facilityName !== "undefined" ? { facilityName: payload.facilityName } : {}),
           ...(typeof payload.facilityCode !== "undefined" ? { facilityCode: payload.facilityCode } : {}),
+          ...(typeof payload.weeklyVisitTarget !== "undefined" ? { weeklyVisitTarget: payload.weeklyVisitTarget } : {}),
         },
       );
       break;
@@ -203,94 +209,6 @@ export async function createNotificationToken(req, res) {
   });
 }
 
-export async function getNotificationFeed(req, res) {
-  const context = await buildMotherContext(req.account);
-  const motherAccountId = await getLinkedMotherAccountId(req.account);
-  const [nextAppointment, latestBlog] = await Promise.all([
-    motherAccountId
-      ? Appointment.findOne({
-          ownerMotherAccount: motherAccountId,
-          status: "scheduled",
-          scheduledFor: { $gte: new Date() },
-        })
-          .sort({ scheduledFor: 1 })
-          .lean()
-      : null,
-    BlogPost.findOne({ status: "published" }).sort({ publishedAt: -1 }).lean(),
-  ]);
-
-  const notifications = [];
-
-  if (context?.medicationReminders?.length) {
-    context.medicationReminders
-      .filter((item) => item.enabled)
-      .slice(0, 2)
-      .forEach((item, index) => {
-        notifications.push({
-          id: `reminder-${index}-${item.title}`,
-          icon: "medical",
-          title: req.account.role === "partner" ? "Partner Reminder" : "Medication Reminder",
-          message:
-            req.account.role === "partner"
-              ? `Help remind her about ${item.title} around ${item.timeLabel}.`
-              : `${item.title} is scheduled for ${item.timeLabel}.`,
-          createdAt: new Date(),
-          type: "reminder",
-        });
-      });
-  }
-
-  if (nextAppointment) {
-    notifications.push({
-      id: `appointment-${nextAppointment._id}`,
-      icon: "calendar",
-      title: "Clinic Visit",
-      message:
-        req.account.role === "partner"
-          ? `Her ${nextAppointment.serviceType} is coming up at ${nextAppointment.hospitalName}.`
-          : `Your ${nextAppointment.serviceType} is coming up at ${nextAppointment.hospitalName}.`,
-      createdAt: nextAppointment.createdAt || nextAppointment.scheduledFor,
-      type: "visit",
-    });
-  }
-
-  if (context?.checklistItems?.length) {
-    const pendingChecklist = context.checklistItems.find((item) => !item.completed);
-    if (pendingChecklist) {
-      notifications.push({
-        id: `checklist-${pendingChecklist.itemId}`,
-        icon: pendingChecklist.iconKey === "water" ? "water" : pendingChecklist.iconKey === "clinic" ? "calendar" : "walk",
-        title: req.account.role === "partner" ? "Support Nudge" : "Daily Routine",
-        message:
-          req.account.role === "partner"
-            ? `A gentle check-in on "${pendingChecklist.label}" could really help today.`
-            : `Don't forget to complete "${pendingChecklist.label}" today.`,
-        createdAt: new Date(),
-        type: "checklist",
-      });
-    }
-  }
-
-  if (latestBlog) {
-    notifications.push({
-      id: `blog-${latestBlog._id}`,
-      icon: "heart",
-      title: "New Blog Story",
-      message: latestBlog.title,
-      createdAt: latestBlog.publishedAt || latestBlog.createdAt || new Date(),
-      type: "blog",
-    });
-  }
-
-  return sendSuccess(res, {
-    message: "Notifications loaded successfully.",
-    data: {
-      items: notifications,
-      notificationsEnabled: Boolean(req.account.notifications?.enabled) || false,
-    },
-  });
-}
-
 export async function deleteNotificationToken(req, res) {
   const token = await NotificationToken.findOneAndDelete({
     _id: req.params.id,
@@ -327,9 +245,10 @@ export async function changePassword(req, res) {
     });
   }
 
-  req.account.passwordHash = await bcrypt.hash(newPassword, 10);
-  req.account.refreshTokens = [];
-  await req.account.save();
+  const cost = Number(process.env.BCRYPT_COST) || 12;
+  // Every OTHER device is signed out; this one stays signed in.
+  await Account.updateOne({ _id: req.account._id }, { $set: { passwordHash: await bcrypt.hash(newPassword, cost), "security.passwordChangedAt": new Date(), refreshTokens: (req.account.refreshTokens || []).filter((t) => String(t._id) === req.auth.sessionId) } });
+  await emitEvent("notification.requested", { recipientAccountIds: [String(req.account._id)], category: "account_security", title: "Your password was changed", body: "If this wasn't you, reset your password and contact support.", data: { type: "password_changed" } }, { dedupeKey: `pwchange:${req.account._id}:${Date.now()}` });
 
   return sendSuccess(res, {
     message: "Password updated successfully.",

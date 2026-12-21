@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// bcrypt only reads the first 72 bytes, so longer passwords would silently weaken; require a real minimum.
+export const passwordRule = z.string().min(8, "Use at least 8 characters").max(72, "Use at most 72 characters")
+  .refine((v) => /[A-Za-z]/.test(v) && /\d/.test(v), "Use letters and at least one number");
+const otpRule = z.string().trim().regex(/^\d{4,8}$/, "Enter the numeric code");
 const languageSchema = z.enum(["en", "yo", "ha", "ig"]).default("en");
 
 const emergencyContactSchema = z.object({
@@ -11,7 +15,7 @@ const emergencyContactSchema = z.object({
 export const registerMotherSchema = z.object({
   body: z.object({
     email: z.string().email(),
-    password: z.string().min(6),
+    password: passwordRule,
     motherType: z.enum(["pregnant", "postpartum"]),
     language: languageSchema.optional(),
     fullName: z.string().trim().optional().default(""),
@@ -33,7 +37,7 @@ export const registerMotherSchema = z.object({
 export const registerPartnerSchema = z.object({
   body: z.object({
     email: z.string().email(),
-    password: z.string().min(6),
+    password: passwordRule,
     fullName: z.string().trim().optional().default(""),
     phoneNumber: z.string().trim().optional().default(""),
     relationshipLabel: z.string().trim().optional().default(""),
@@ -45,7 +49,7 @@ export const registerPartnerSchema = z.object({
 export const registerHealthWorkerSchema = z.object({
   body: z.object({
     email: z.string().email(),
-    password: z.string().min(6),
+    password: passwordRule,
     healthWorkerType: z.enum(["with_clinic", "without_clinic"]),
     fullName: z.string().trim().optional().default(""),
     phoneNumber: z.string().trim().optional().default(""),
@@ -74,15 +78,15 @@ export const forgotPasswordSchema = z.object({
 export const otpSchema = z.object({
   body: z.object({
     email: z.string().email(),
-    otp: z.string().trim().length(4),
+    otp: otpRule,
   }),
 });
 
 export const resetPasswordSchema = z.object({
   body: z.object({
     email: z.string().email(),
-    otp: z.string().trim().length(4),
-    newPassword: z.string().min(6),
+    otp: otpRule,
+    newPassword: passwordRule,
   }),
 });
 
@@ -103,6 +107,7 @@ export const patchProfileSchema = z.object({
     occupation: z.string().trim().optional(),
     facilityName: z.string().trim().optional(),
     facilityCode: z.string().trim().optional(),
+    weeklyVisitTarget: z.number().int().min(1).max(200).nullable().optional(),
     relationshipLabel: z.string().trim().optional(),
     emergencyContacts: z.array(emergencyContactSchema).optional(),
     dueDate: z.string().datetime().optional().or(z.literal("")),
@@ -143,7 +148,7 @@ export const patchOnboardingSchema = z.object({
 export const changePasswordSchema = z.object({
   body: z.object({
     oldPassword: z.string().min(1),
-    newPassword: z.string().min(6),
+    newPassword: passwordRule,
   }),
 });
 
@@ -164,14 +169,17 @@ export const inviteSchema = z.object({
 
 export const inviteParamsSchema = z.object({
   params: z.object({
-    token: z.string().trim().min(1),
+    token: z.string().trim().min(4).max(40),
   }),
 });
+export const inviteIdSchema = z.object({ params: z.object({ id: z.string().regex(/^[a-f0-9]{24}$/i) }) });
+export const inviteAccountSchema = z.object({ params: z.object({ accountId: z.string().regex(/^[a-f0-9]{24}$/i) }) });
+export const sessionIdSchema = z.object({ params: z.object({ id: z.string().regex(/^[a-f0-9]{24}$/i) }) });
 
 export const createAdminSchema = z.object({
   body: z.object({
     email: z.string().email(),
-    password: z.string().min(6),
+    password: passwordRule,
     fullName: z.string().trim().min(1),
     adminRole: z.enum(["admin", "super_admin"]).default("admin"),
     permissions: z.array(z.string()).optional().default([]),
@@ -195,5 +203,6 @@ export const updateAccountStatusSchema = z.object({
   }),
   body: z.object({
     status: z.enum(["pending_onboarding", "active", "suspended"]),
+    reason: z.string().trim().max(300).optional(),
   }),
 });

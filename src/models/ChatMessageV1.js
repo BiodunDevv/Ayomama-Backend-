@@ -10,9 +10,12 @@ const chatMessageV1Schema = new mongoose.Schema(
       required: true,
     },
     content: { type: String, required: true },
+    meta: { safety: { type: String, enum: ["emergency", "self_harm", null], default: null } },
   },
   { timestamps: true, versionKey: false },
 );
+
+chatMessageV1Schema.index({ account: 1, conversationKey: 1, createdAt: -1 });
 
 export default mongoose.models.ChatMessageV1 ||
   mongoose.model("ChatMessageV1", chatMessageV1Schema);

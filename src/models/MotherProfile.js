@@ -93,6 +93,7 @@ const motherProfileSchema = new mongoose.Schema(
     phoneNumber: { type: String, default: "" },
     address: { type: String, default: "" },
     dateOfBirth: { type: Date, default: null },
+    legacyContactsMigratedAt: { type: Date, default: null },
     emergencyContacts: { type: [emergencyContactSchema], default: [] },
     dueDate: { type: Date, default: null },
     lastPeriodDate: { type: Date, default: null },
@@ -109,6 +110,7 @@ const motherProfileSchema = new mongoose.Schema(
     quickSetupSelections: { type: [String], default: [] },
     checklistItems: { type: [checklistItemSchema], default: [] },
     checklistLastResetAt: { type: Date, default: null },
+    legacyMigratedAt: { type: Date, default: null }, // embedded arrays copied into per-item collections
     medicationReminders: { type: [medicationReminderSchema], default: [] },
     vitalsOverview: {
       type: vitalOverviewSchema,

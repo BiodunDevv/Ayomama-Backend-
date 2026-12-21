@@ -10,6 +10,7 @@ const healthWorkerProfileSchema = new mongoose.Schema(
     occupation: { type: String, default: "" },
     facilityName: { type: String, default: "" },
     facilityCode: { type: String, default: "" },
+    weeklyVisitTarget: { type: Number, default: null, min: 1, max: 200 }, // worker-set; null = no target
   },
   { timestamps: true, versionKey: false },
 );

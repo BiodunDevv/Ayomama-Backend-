@@ -10,6 +10,18 @@ for (const key of required) {
   }
 }
 
+const WEAK_SECRETS = new Set(["change-me", "change-me-refresh", "your_secret_key", "secret", ""]);
+const isProduction = (process.env.NODE_ENV || "development") === "production";
+const secretIsWeak = !process.env.JWT_SECRET || WEAK_SECRETS.has(process.env.JWT_SECRET) || process.env.JWT_SECRET.length < 32;
+
+if (secretIsWeak) {
+  const message = "[env] JWT_SECRET is missing or weak (use a random value of 32+ characters).";
+  if (isProduction) {
+    throw new Error(message);
+  }
+  console.warn(message);
+}
+
 export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
   port: Number(process.env.PORT || 3000),
@@ -24,4 +36,10 @@ export const env = {
   brevoFromEmail: process.env.BREVO_FROM_EMAIL,
   brevoFromName: process.env.BREVO_FROM_NAME,
   brevoApiKey: process.env.BREVO_FROM_API_KEY,
+  rabbitmqUrl: process.env.RABBITMQ_URL || "amqp://ayomama:ayomama-dev@127.0.0.1:5673",
+  queuePrefix: process.env.QUEUE_PREFIX || "",
+  twilioAccountSid: process.env.ACCOUNT_SID || "",
+  twilioAuthToken: process.env.AUTH_TOKEN || "",
+  publicApiUrl: (process.env.PUBLIC_API_URL || "").replace(/\/+$/, ""), // public base URL Twilio can call back
+  twilioPhoneNumber: process.env.TWILIO_PHONE_NUMBER || "",
 };

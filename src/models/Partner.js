@@ -5,7 +5,7 @@ const partnerSchema = new mongoose.Schema({
   email: { type: String, unique: true, required: true },
   password: { type: String, required: true },
   phone: String,
-  linkedPatient: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // links to mother
+  linkedPatient: { type: mongoose.Schema.Types.ObjectId, ref: "Account" }, // links to mother
 });
 
 export default mongoose.model("Partner", partnerSchema);

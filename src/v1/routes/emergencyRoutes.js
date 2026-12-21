@@ -1,19 +1,16 @@
 import express from "express";
-import { z } from "zod";
-import { requireAuth } from "../../middleware/authV1.js";
-import { validateRequest } from "../../middleware/validateRequest.js";
+import { requireAuth, requireRoles } from "../../middleware/authV1.js";
+import { validateRequest as v } from "../../middleware/validateRequest.js";
 import { listNearbyHospitals } from "../controllers/emergencyController.js";
+import { createAlert, getAlert, listAlerts } from "../controllers/emergencyAlertController.js";
+import * as S from "../validation/emergencySchemas.js";
 
 const router = express.Router();
-
-const nearbyHospitalsSchema = z.object({
-  query: z.object({
-    latitude: z.coerce.number().min(-90).max(90),
-    longitude: z.coerce.number().min(-180).max(180),
-  }),
-});
-
 router.use(requireAuth);
-router.get("/hospitals", validateRequest(nearbyHospitalsSchema), listNearbyHospitals);
+
+router.get("/hospitals", v(S.hospitalsSchema), listNearbyHospitals);
+router.post("/alerts", requireRoles("mother"), v(S.createAlertSchema), createAlert);
+router.get("/alerts", requireRoles("mother"), v(S.listAlertsSchema), listAlerts);
+router.get("/alerts/:id", requireRoles("mother"), v(S.alertIdSchema), getAlert);
 
 export default router;

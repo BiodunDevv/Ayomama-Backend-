@@ -1,10 +1,11 @@
 import express from "express";
 import { buildOpenApiSpec } from "../docs/openapi.js";
+import { completeSpec } from "../docs/routeSpec.js";
 
 const router = express.Router();
 
 router.get("/openapi.json", (_req, res) => {
-  res.json(buildOpenApiSpec());
+  res.json(completeSpec(buildOpenApiSpec()));
 });
 
 router.get("/", (_req, res) => {

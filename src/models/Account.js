@@ -6,6 +6,8 @@ const refreshTokenSchema = new mongoose.Schema(
     expiresAt: { type: Date, required: true },
     lastUsedAt: { type: Date, default: Date.now },
     userAgent: { type: String, default: "" },
+    family: { type: String, default: "" }, // all rotations of one login share a family; reuse of an old token revokes the family
+    createdAt: { type: Date, default: Date.now },
   },
   { _id: true },
 );
@@ -63,7 +65,14 @@ const accountSchema = new mongoose.Schema(
       enum: ["with_clinic", "without_clinic", null],
       default: null,
     },
+    chatRetentionDays: { type: Number, default: 365 }, // null = keep until the user clears the chat
+    communityMutedUntil: { type: Date, default: null }, // set by moderators; blocks posting, not reading
     lastLoginAt: { type: Date, default: null },
+    security: {
+      failedLogins: { type: Number, default: 0 },
+      lockedUntil: { type: Date, default: null },
+      passwordChangedAt: { type: Date, default: null },
+    },
     refreshTokens: { type: [refreshTokenSchema], default: [] },
     passwordReset: {
       type: passwordResetSchema,

@@ -1,7 +1,7 @@
 import axios from "axios";
 import { env } from "../config/env.js";
 
-export async function sendBrevoEmail({ to, subject, htmlContent }) {
+export async function sendBrevoEmail({ to, subject, htmlContent, textContent }) {
   await axios.post(
     "https://api.brevo.com/v3/smtp/email",
     {
@@ -12,6 +12,7 @@ export async function sendBrevoEmail({ to, subject, htmlContent }) {
       to: [{ email: to }],
       subject,
       htmlContent,
+      ...(textContent ? { textContent } : {}),
     },
     {
       headers: {

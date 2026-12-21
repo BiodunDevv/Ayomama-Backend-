@@ -1,42 +1,65 @@
 import Patient from "../../models/patient.js";
 import HealthLog from "../../models/healthlogs.js";
 import CHWVisit from "../../models/chwVisit.js";
-import Visit from "../../models/Visit.js";
-import Appointment from "../../models/Appointment.js";
-import MotherProfile from "../../models/MotherProfile.js";
+import CareGrant from "../../models/CareGrant.js";
 import HealthWorkerProfile from "../../models/HealthWorkerProfile.js";
 import { sendProblem, sendSuccess } from "../../utils/problem.js";
-import { sendPushNotificationToAccounts } from "../../utils/pushNotifications.js";
+
+function notFound(res, req, title, field) {
+  return sendProblem(res, req, {
+    type: "/problems/not-found",
+    title,
+    status: 404,
+    detail: `${title}.`,
+    errors: [{ field, code: "not_found" }],
+  });
+}
+
+async function requireWorkerProfile(req, res) {
+  const profile = await HealthWorkerProfile.findOne({ account: req.account._id });
+  if (!profile) notFound(res, req, "Health worker profile not found", "account");
+  return profile;
+}
+
+/** A patient is only visible to the worker that owns it (and only while active). */
+async function findOwnedPatient(req, res, hwProfile) {
+  const patient = await Patient.findOne({
+    _id: req.params.patientId,
+    linkedHealthWorker: hwProfile._id,
+    deletedAt: null,
+  });
+  if (!patient) notFound(res, req, "Patient not found", "patientId");
+  return patient;
+}
 
 export async function createPatient(req, res) {
-  const hwProfile = await HealthWorkerProfile.findOne({ account: req.account._id });
-  if (!hwProfile) {
-    return sendProblem(res, req, {
-      type: "/problems/not-found",
-      title: "Health worker profile not found",
-      status: 404,
-      detail: "Health worker profile for the current account was not found.",
-      errors: [{ field: "account", code: "not_found" }],
-    });
-  }
+  const hwProfile = await requireWorkerProfile(req, res);
+  if (!hwProfile) return;
 
-  const payload = req.body || {};
-  if (!payload.name || !payload.contact) {
+  const body = req.validated.body;
+
+  const duplicate = await Patient.exists({
+    linkedHealthWorker: hwProfile._id,
+    contact: body.contact,
+    name: body.name,
+    deletedAt: null,
+  });
+  if (duplicate) {
     return sendProblem(res, req, {
-      type: "/problems/invalid-request",
-      title: "Invalid payload",
-      status: 400,
-      detail: "Missing required fields: name or contact.",
-      errors: [],
+      type: "/problems/conflict",
+      title: "Patient already exists",
+      status: 409,
+      detail: "You already have a patient with this name and phone number.",
+      errors: [{ field: "contact", code: "duplicate" }],
     });
   }
 
   const patient = await Patient.create({
-    name: payload.name,
-    pregnancyStage: payload.pregnancyStage || "",
-    patientVisitDate: payload.patientVisitDate || new Date(),
-    antinentalVisitDate: payload.antinentalVisitDate || null,
-    contact: payload.contact,
+    name: body.name,
+    pregnancyStage: body.pregnancyStage || "",
+    patientVisitDate: body.patientVisitDate || new Date(),
+    antinentalVisitDate: body.antinentalVisitDate || null,
+    contact: body.contact,
     linkedHealthWorker: hwProfile._id,
   });
 
@@ -48,57 +71,28 @@ export async function createPatient(req, res) {
 }
 
 export async function addHealthLog(req, res) {
-  const hwProfile = await HealthWorkerProfile.findOne({ account: req.account._id });
-  if (!hwProfile) {
-    return sendProblem(res, req, {
-      type: "/problems/not-found",
-      title: "Health worker profile not found",
-      status: 404,
-      detail: "Health worker profile for the current account was not found.",
-      errors: [{ field: "account", code: "not_found" }],
-    });
-  }
+  const hwProfile = await requireWorkerProfile(req, res);
+  if (!hwProfile) return;
+  const patient = await findOwnedPatient(req, res, hwProfile);
+  if (!patient) return;
 
-  const patient = await Patient.findById(req.params.patientId);
-  if (!patient) {
-    return sendProblem(res, req, {
-      type: "/problems/not-found",
-      title: "Patient not found",
-      status: 404,
-      detail: "The requested patient does not exist.",
-      errors: [{ field: "patientId", code: "not_found" }],
-    });
-  }
-
-  const body = req.body || {};
-  const allowedRisk = ["safe", "monitor", "urgent"];
-  if (body.riskStatus && !allowedRisk.includes(body.riskStatus)) {
-    return sendProblem(res, req, {
-      type: "/problems/invalid-request",
-      title: "Invalid riskStatus",
-      status: 422,
-      detail: `riskStatus must be one of: ${allowedRisk.join(", ")}`,
-      errors: [{ field: "riskStatus", code: "invalid_enum" }],
-    });
-  }
+  const body = req.validated.body;
   const healthLog = await HealthLog.create({
     patientId: patient._id,
+    authorWorkerId: hwProfile._id,
     pregnancyStage: body.pregnancyStage || patient.pregnancyStage || "",
     visitDate: body.visitDate || new Date(),
-    riskStatus: body.riskStatus || "safe",
+    riskStatus: body.riskStatus,
     medicalHistory: body.medicalHistory || "",
     patientInformation: {
-      temperature: body.temperature || null,
-      weight: body.weight || null,
-      bloodLevel: body.bloodLevel || null,
+      temperature: body.temperature ?? null,
+      weight: body.weight ?? null,
+      bloodLevel: body.bloodLevel ?? null,
       bloodPressure: body.bloodPressure || "",
     },
   });
 
-  // attach to patient
-  patient.healthLogs = patient.healthLogs || [];
-  patient.healthLogs.push(healthLog._id);
-  await patient.save();
+  await Patient.updateOne({ _id: patient._id }, { $push: { healthLogs: healthLog._id } });
 
   return sendSuccess(res, {
     status: 201,
@@ -107,138 +101,89 @@ export async function addHealthLog(req, res) {
   });
 }
 
-export async function logCHWVisit(req, res) {
-  const hwProfile = await HealthWorkerProfile.findOne({ account: req.account._id });
-  if (!hwProfile) {
-    return sendProblem(res, req, {
-      type: "/problems/not-found",
-      title: "Health worker profile not found",
-      status: 404,
-      detail: "Health worker profile for the current account was not found.",
-      errors: [{ field: "account", code: "not_found" }],
-    });
-  }
+const RISK_RANK = { urgent: 0, monitor: 1 };
 
-  const patient = await Patient.findById(req.params.patientId);
-  if (!patient) {
-    return sendProblem(res, req, {
-      type: "/problems/not-found",
-      title: "Patient not found",
-      status: 404,
-      detail: "The requested patient does not exist.",
-      errors: [{ field: "patientId", code: "not_found" }],
-    });
-  }
-
-  const body = req.body || {};
-  const visit = await CHWVisit.create({
-    chwId: hwProfile._id,
-    patientId: patient._id,
-    visitDate: body.visitDate || new Date(),
-    antinentalVisitDate: body.antinentalVisitDate || null,
-    contact: body.contact || patient.contact || "",
-  });
-
-  patient.visits = patient.visits || [];
-  patient.visits.push(visit._id);
-  await patient.save();
-
-  // Determine ownerMotherAccount: prefer linked mother account when available
-  let ownerMotherAccount = null;
-  try {
-    // try to find a mother profile by patient contact
-    const linkedMother = await MotherProfile.findOne({ phoneNumber: patient.contact }).lean();
-    if (linkedMother?.account) {
-      ownerMotherAccount = linkedMother.account;
-    }
-  } catch (e) {
-    ownerMotherAccount = null;
-  }
-
-  const appt = await Appointment.create({
-    account: req.account._id,
-    ownerMotherAccount: ownerMotherAccount || req.account._id,
-    serviceType: "CHW Visit",
-    hospitalName: hwProfile.facilityName || "",
-    healthcareProvider: hwProfile.fullName || "",
-    scheduledFor: body.visitDate || new Date(),
-    durationMinutes: body.durationMinutes || 30,
-    notes: body.notes || `CHW visit logged for patient ${patient.name}`,
-  });
-
-  // Send push notification to the health worker account (and any others if desired)
-  try {
-    await sendPushNotificationToAccounts([req.account._id], {
-      title: "Visit logged",
-      body: `Visit for ${patient.name} logged for ${new Date(visit.visitDate).toLocaleString()}`,
-      data: { type: "chw_visit_logged", visitId: visit._id.toString(), appointmentId: appt._id.toString() },
-    });
-  } catch (e) {
-    // ignore notification errors
-  }
-
-  return sendSuccess(res, {
-    status: 201,
-    message: "CHW visit logged successfully.",
-    data: { id: visit._id },
-  });
+function weekRange(now = new Date()) {
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7)); // Monday 00:00 UTC
+  const end = new Date(start.getTime() + 7 * 86_400_000);
+  return { start, end };
 }
+
+const visitRow = (v) => ({ id: v._id, patientId: v.patientId?._id || null, patientName: v.patientId?.name || "", visitDate: v.visitDate, visitType: v.visitType, status: v.status });
 
 export async function getUpcomingVisits(req, res) {
-  const hwProfile = await HealthWorkerProfile.findOne({ account: req.account._id });
-  if (!hwProfile) {
-    return sendProblem(res, req, {
-      type: "/problems/not-found",
-      title: "Health worker profile not found",
-      status: 404,
-      detail: "Health worker profile for the current account was not found.",
-      errors: [{ field: "account", code: "not_found" }],
-    });
-  }
+  const hwProfile = await requireWorkerProfile(req, res);
+  if (!hwProfile) return;
+  const activeIds = await Patient.distinct("_id", { linkedHealthWorker: hwProfile._id, deletedAt: null });
+  const visits = await CHWVisit.find({ chwId: hwProfile._id, patientId: { $in: activeIds }, deletedAt: null, status: "planned", visitDate: { $gte: new Date() } })
+    .sort({ visitDate: 1 }).limit(5).populate({ path: "patientId", select: "name" }).lean();
+  return sendSuccess(res, { message: "Upcoming visits loaded.", data: visits.map((v) => ({ ...visitRow(v), type: "visit", date: v.visitDate, title: v.patientId?.name || "Patient" })) });
+}
 
-  const patients = await Patient.find({ linkedHealthWorker: hwProfile._id }).select("_id name").lean();
+export async function getHealthWorkerDashboardSummary(req, res) {
+  const hw = await requireWorkerProfile(req, res);
+  if (!hw) return;
+
+  const patients = await Patient.find({ linkedHealthWorker: hw._id, deletedAt: null }).select("_id name pregnancyStage").lean();
   const patientIds = patients.map((p) => p._id);
+  const nameById = new Map(patients.map((p) => [String(p._id), p]));
+
+  // Risk = the LATEST log per patient (not every historical log).
+  const latest = patientIds.length
+    ? await HealthLog.aggregate([
+        { $match: { patientId: { $in: patientIds }, deletedAt: null } },
+        { $sort: { visitDate: -1, createdAt: -1 } },
+        { $group: { _id: "$patientId", riskStatus: { $first: "$riskStatus" }, visitDate: { $first: "$visitDate" }, vitals: { $first: "$patientInformation" } } },
+      ])
+    : [];
+  const riskCounts = { safe: 0, monitor: 0, urgent: 0, unassessed: 0 };
+  for (const row of latest) if (row.riskStatus in riskCounts) riskCounts[row.riskStatus] += 1;
+  riskCounts.unassessed = Math.max(0, patientIds.length - latest.length);
+
+  const attention = latest
+    .filter((r) => r.riskStatus in RISK_RANK)
+    .sort((a, b) => RISK_RANK[a.riskStatus] - RISK_RANK[b.riskStatus] || b.visitDate - a.visitDate)
+    .slice(0, 10);
+  const attentionIds = attention.map((a) => a._id);
 
   const now = new Date();
-  const visits = await Visit.find({ linkedPatient: { $in: patientIds }, reminderDateTime: { $gte: now } })
-    .sort({ reminderDateTime: 1 })
-    .lean();
-
-  // Include Appointment-type scheduled visits that were created by this health worker
-  const appts = await Appointment.find({ ownerMotherAccount: req.account._id, scheduledFor: { $gte: now }, status: "scheduled" })
-    .sort({ scheduledFor: 1 })
-    .lean();
-
-  // Normalize and merge
-  const normalizedVisits = [
-    ...visits.map((v) => ({
-      id: v._id,
-      type: "visit",
-      date: v.reminderDateTime,
-      title: v.doctorName,
-      duration: v.duration,
-      hospitalName: v.hospitalName,
-      linkedPatient: v.linkedPatient,
-    })),
-    ...appts.map((a) => ({
-      id: a._id,
-      type: "appointment",
-      date: a.scheduledFor,
-      title: a.serviceType,
-      duration: a.durationMinutes,
-      hospitalName: a.hospitalName,
-      linkedPatient: null,
-    })),
-  ];
-
-  normalizedVisits.sort((x, y) => new Date(x.date) - new Date(y.date));
-
-  const top3 = normalizedVisits.slice(0, 3);
+  const { start, end } = weekRange(now);
+  const base = { chwId: hw._id, patientId: { $in: patientIds }, deletedAt: null };
+  const [lastVisits, nextVisits, recent, upcoming, completedThisWeek, plannedThisWeek, careActive, carePending] = await Promise.all([
+    CHWVisit.aggregate([{ $match: { ...base, patientId: { $in: attentionIds }, status: "completed" } }, { $sort: { visitDate: -1 } }, { $group: { _id: "$patientId", visitDate: { $first: "$visitDate" } } }]),
+    CHWVisit.aggregate([{ $match: { ...base, patientId: { $in: attentionIds }, status: "planned", visitDate: { $gte: now } } }, { $sort: { visitDate: 1 } }, { $group: { _id: "$patientId", visitDate: { $first: "$visitDate" } } }]),
+    CHWVisit.find({ ...base, status: "completed" }).sort({ visitDate: -1 }).limit(5).populate({ path: "patientId", select: "name" }).lean(),
+    CHWVisit.find({ ...base, status: "planned", visitDate: { $gte: now } }).sort({ visitDate: 1 }).limit(5).populate({ path: "patientId", select: "name" }).lean(),
+    CHWVisit.countDocuments({ ...base, status: "completed", visitDate: { $gte: start, $lt: end } }),
+    CHWVisit.countDocuments({ ...base, status: "planned", visitDate: { $gte: start, $lt: end } }),
+    CareGrant.countDocuments({ worker: req.account._id, status: "active" }),
+    CareGrant.countDocuments({ worker: req.account._id, status: "pending" }),
+  ]);
+  const lastBy = new Map(lastVisits.map((v) => [String(v._id), v.visitDate]));
+  const nextBy = new Map(nextVisits.map((v) => [String(v._id), v.visitDate]));
+  const target = hw.weeklyVisitTarget ?? null;
 
   return sendSuccess(res, {
-    message: "Upcoming visits loaded.",
-    data: top3,
+    message: "Health worker dashboard loaded.",
+    data: {
+      viewerRole: req.account.role,
+      healthWorker: { id: hw._id, fullName: hw.fullName, facilityName: hw.facilityName, facilityCode: hw.facilityCode },
+      totalPatients: patientIds.length,
+      riskCounts,
+      needsAttention: attention.map((a) => ({
+        patientId: a._id, name: nameById.get(String(a._id))?.name || "", pregnancyStage: nameById.get(String(a._id))?.pregnancyStage || "",
+        risk: a.riskStatus, lastLogDate: a.visitDate, latestVitals: a.vitals, lastVisitDate: lastBy.get(String(a._id)) || null, nextVisitDate: nextBy.get(String(a._id)) || null,
+      })),
+      upcoming: upcoming.map((v) => ({ ...visitRow(v), type: "visit", date: v.visitDate, title: v.patientId?.name || "Patient" })),
+      recentVisits: recent.map(visitRow),
+      weeklyVisits: {
+        periodStart: start, periodEnd: end, timeZone: "UTC", completed: completedThisWeek, planned: plannedThisWeek,
+        target, percentOfTarget: target ? Math.round((completedThisWeek / target) * 100) : null, // null until the worker sets a target
+      },
+      careTeam: { active: careActive, pendingRequests: carePending },
+    },
   });
 }
 
-export default {}
+export default {};

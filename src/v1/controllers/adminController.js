@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import Account from "../../models/Account.js";
 import AdminProfile from "../../models/AdminProfile.js";
 import { sendProblem, sendSuccess } from "../../utils/problem.js";
+import { audit } from "../services/careTeam.js";
 import { serializeAccount } from "../utils/profileResolver.js";
 
 export async function adminMe(req, res) {
@@ -37,7 +38,7 @@ export async function createAdmin(req, res) {
   const role = adminRole === "super_admin" ? "super_admin" : "admin";
   const account = await Account.create({
     email: email.toLowerCase(),
-    passwordHash: await bcrypt.hash(password, 10),
+    passwordHash: await bcrypt.hash(password, Number(process.env.BCRYPT_COST) || 12),
     role,
     status: "active",
     isEmailVerified: true,
@@ -145,8 +146,14 @@ export async function updateAccountStatus(req, res) {
     });
   }
 
+  if (String(account._id) === String(req.account._id)) {
+    return sendProblem(res, req, { type: "/problems/conflict", title: "Not allowed", status: 409, detail: "You can't change your own account status.", errors: [{ field: "id", code: "self_change" }] });
+  }
+  const previous = account.status;
   account.status = req.validated.body.status;
+  if (account.status === "suspended") account.refreshTokens = []; // sign them out everywhere; access tokens are re-checked on every request
   await account.save();
+  await audit({ actor: req.account._id, action: "account.status_changed", subjectType: "Account", subjectId: account._id, meta: { from: previous, to: account.status, reason: req.validated.body.reason || "" } });
 
   return sendSuccess(res, {
     message: "Account status updated successfully.",

@@ -7,11 +7,21 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "seed:auth": "node src/scripts/seedAuth.js"
+    "seed:auth": "node src/scripts/seedAuth.js",
+    "worker": "node src/worker.js",
+    "dev:worker": "nodemon src/worker.js",
+    "test": "node --test --test-concurrency=1 \"tests/*.test.js\"",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "migrate:community": "node src/scripts/migrateCommunity.js",
+    "test:e2e": "playwright test",
+    "docs:catalog": "node scripts/dumpApiCatalog.js",
+    "docs:reference": "node scripts/dumpApiCatalog.js && playwright test && node scripts/buildApiReference.js"
   },
   "dependencies": {
     "@ai-sdk/groq": "^2.0.22",
     "ai": "^5.0.60",
+    "amqplib": "^2.4.4",
     "axios": "^1.12.2",
     "bcryptjs": "^3.0.2",
     "cookie-parser": "^1.4.7",
@@ -30,6 +40,7 @@
     "zod": "4.1.11"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "nodemon": "^3.1.0"
   },
   "author": "",

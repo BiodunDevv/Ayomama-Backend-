@@ -16,7 +16,17 @@ async function resolveAccount(req) {
     return null;
   }
 
-  req.auth = { token, payload, account };
+  if (account.status === "suspended") {
+    req.suspended = true;
+    return null;
+  }
+
+  // The access token is bound to one login session; logging out, revoking it or changing the password kills it at once.
+  if (!payload.sid || !(account.refreshTokens || []).some((t) => String(t._id) === payload.sid && t.expiresAt > new Date())) {
+    return null;
+  }
+
+  req.auth = { token, payload, account, sessionId: payload.sid };
   req.account = account;
   return account;
 }
@@ -24,6 +34,15 @@ async function resolveAccount(req) {
 export async function requireAuth(req, res, next) {
   try {
     const account = await resolveAccount(req);
+    if (!account && req.suspended) {
+      return sendProblem(res, req, {
+        type: "/problems/forbidden",
+        title: "Account suspended",
+        status: 403,
+        detail: "This account has been suspended. Please contact support.",
+        errors: [{ field: "account", code: "suspended" }],
+      });
+    }
     if (!account) {
       return sendProblem(res, req, {
         type: "https://veridom.com/problems/unauthorized",
@@ -46,7 +65,7 @@ export async function requireAuth(req, res, next) {
 }
 
 export function requireRoles(...roles) {
-  return (req, res, next) => {
+  const middleware = (req, res, next) => {
     if (!req.account || !roles.includes(req.account.role)) {
       return sendProblem(res, req, {
         type: "https://veridom.com/problems/forbidden",
@@ -58,4 +77,6 @@ export function requireRoles(...roles) {
     }
     next();
   };
+  middleware.roles = roles;
+  return middleware;
 }

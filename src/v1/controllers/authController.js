@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
 import Account from "../../models/Account.js";
 import AdminProfile from "../../models/AdminProfile.js";
 import HealthWorkerProfile from "../../models/HealthWorkerProfile.js";
@@ -6,9 +7,14 @@ import MotherProfile from "../../models/MotherProfile.js";
 import PartnerInvite from "../../models/PartnerInvite.js";
 import PartnerProfile from "../../models/PartnerProfile.js";
 import { env } from "../../config/env.js";
+import { emitEvent } from "../../messaging/outbox.js";
+import { audit } from "../services/careTeam.js";
+import { claimInvite, findActiveInvite, notifyPartnerJoined, releaseInvite } from "../services/partnerInvites.js";
 import {
   generateOtp,
+  hashOtp,
   hashValue,
+  safeEqual,
   signAccessToken,
   signRefreshToken,
   verifyRefreshToken,
@@ -38,28 +44,33 @@ function refreshCookieOptions() {
   };
 }
 
-async function issueSession(account, req, res) {
-  const accessToken = signAccessToken(buildTokenPayload(account));
-  const refreshToken = signRefreshToken(buildTokenPayload(account));
-  const decoded = verifyRefreshToken(refreshToken);
-  const tokenHash = hashValue(refreshToken);
+export const BCRYPT_COST = Number(process.env.BCRYPT_COST) || 12;
+export const MAX_SESSIONS = 5;
+export const LOCK_AFTER = 5; // wrong passwords in a row
+export const LOCK_MINUTES = 15;
+export const OTP_MAX_ATTEMPTS = 5;
+const clearRefreshCookie = (res) => {
+  const o = refreshCookieOptions();
+  res.clearCookie(REFRESH_COOKIE, { httpOnly: o.httpOnly, secure: o.secure, sameSite: o.sameSite, path: o.path });
+};
 
-  account.refreshTokens = [
-    ...(account.refreshTokens || []).filter((item) => item.expiresAt > new Date()).slice(-4),
-    {
-      tokenHash,
-      expiresAt: new Date(decoded.exp * 1000),
-      userAgent: req.headers["user-agent"] || "",
-      lastUsedAt: new Date(),
-    },
-  ];
-  account.lastLoginAt = new Date();
-  await account.save();
+/** Starts (or, with `family`, rotates) a login session. The access token is bound to it via `sid`. */
+export async function issueSession(account, req, res, { family } = {}) {
+  const sid = new mongoose.Types.ObjectId();
+  const fam = family || String(sid);
+  const base = { ...buildTokenPayload(account), sid: String(sid), fam };
+  const accessToken = signAccessToken(base);
+  const refreshToken = signRefreshToken(base);
+  const decoded = verifyRefreshToken(refreshToken);
+  const entry = { _id: sid, tokenHash: hashValue(refreshToken), expiresAt: new Date(decoded.exp * 1000), userAgent: String(req.headers["user-agent"] || "").slice(0, 200), lastUsedAt: new Date(), createdAt: new Date(), family: fam };
+
+  // Atomic: concurrent logins can't overwrite each other, and the list never grows past MAX_SESSIONS.
+  await Account.updateOne({ _id: account._id }, { $set: { lastLoginAt: new Date() }, $push: { refreshTokens: { $each: [entry], $slice: -MAX_SESSIONS } } });
+  account.refreshTokens = [...(account.refreshTokens || []), entry].slice(-MAX_SESSIONS);
 
   if (account.role === "admin" || account.role === "super_admin") {
     res.cookie(REFRESH_COOKIE, refreshToken, refreshCookieOptions());
   }
-
   return { accessToken, refreshToken };
 }
 
@@ -71,7 +82,7 @@ async function createAccount({ email, password, role, language, motherType = nul
 
   const account = await Account.create({
     email: email.toLowerCase(),
-    passwordHash: await bcrypt.hash(password, 10),
+    passwordHash: await bcrypt.hash(password, BCRYPT_COST),
     role,
     language: language || "en",
     motherType,
@@ -132,67 +143,42 @@ export async function registerMother(req, res) {
 
 export async function registerPartner(req, res) {
   const { body } = req.validated;
-  const normalizedInviteToken = (body.inviteToken || "").trim().toUpperCase();
-  const invite = await PartnerInvite.findOne({
-    $or: [
-      { inviteCode: normalizedInviteToken },
-      { tokenHash: hashValue(body.inviteToken) },
-      { tokenHash: hashValue(normalizedInviteToken) },
-    ],
-    acceptedByAccount: null,
-    usedAt: null,
-    expiresAt: { $gt: new Date() },
+  const invalid = (code = "invalid_invite", detail = "This partner invite is invalid, expired, or has already been used.") => sendProblem(res, req, {
+    type: "https://veridom.com/problems/invite-invalid", title: "Invite is invalid", status: 400, detail, errors: [{ field: "inviteToken", code }],
   });
 
-  if (!invite) {
-    return sendProblem(res, req, {
-      type: "https://veridom.com/problems/invite-invalid",
-      title: "Invite is invalid",
-      status: 400,
-      detail: "This partner invite is invalid, expired, or has already been used.",
-      errors: [{ field: "inviteToken", code: "invalid_invite" }],
-    });
+  const found = await findActiveInvite(body.inviteToken);
+  if (!found) return invalid();
+  if (found.invitedEmail && found.invitedEmail.toLowerCase() !== body.email.toLowerCase()) {
+    return invalid("invite_email_mismatch", "This invite was sent to a different email address.");
   }
+  const invite = await claimInvite(found._id); // single winner even if two people submit at once
+  if (!invite) return invalid();
 
-  const { account, error } = await createAccount({
-    email: body.email,
-    password: body.password,
-    role: "partner",
-    language: body.language,
-  });
-
+  const { account, error } = await createAccount({ email: body.email, password: body.password, role: "partner", language: body.language });
   if (error === "duplicate") {
+    await releaseInvite(invite._id);
     return sendProblem(res, req, {
-      type: "https://veridom.com/problems/conflict",
-      title: "Account already exists",
-      status: 409,
-      detail: "An account already exists with this email address.",
-      errors: [{ field: "email", code: "duplicate_email" }],
+      type: "https://veridom.com/problems/conflict", title: "Account already exists", status: 409,
+      detail: "An account already exists with this email address.", errors: [{ field: "email", code: "duplicate_email" }],
     });
   }
 
-  await PartnerProfile.create({
-    account: account._id,
-    fullName: body.fullName,
-    phoneNumber: body.phoneNumber,
-    relationshipLabel: body.relationshipLabel,
-    linkedMotherAccount: invite.inviterAccount,
-    inviteAcceptedAt: new Date(),
-  });
-
-  invite.acceptedByAccount = account._id;
-  invite.usedAt = new Date();
-  await invite.save();
+  try {
+    await PartnerProfile.create({
+      account: account._id, fullName: body.fullName, phoneNumber: body.phoneNumber, relationshipLabel: body.relationshipLabel,
+      linkedMotherAccount: invite.inviterAccount, inviteAcceptedAt: new Date(),
+    });
+  } catch (e) {
+    await Account.deleteOne({ _id: account._id });
+    await releaseInvite(invite._id);
+    throw e;
+  }
+  await PartnerInvite.updateOne({ _id: invite._id }, { $set: { acceptedByAccount: account._id } });
+  await notifyPartnerJoined(invite.inviterAccount, body.fullName);
 
   const tokens = await issueSession(account, req, res);
-  return sendSuccess(res, {
-    status: 201,
-    message: "Partner account created successfully.",
-    data: {
-      tokens,
-      account: await serializeAccount(account),
-    },
-  });
+  return sendSuccess(res, { status: 201, message: "Partner account created successfully.", data: { tokens, account: await serializeAccount(account) } });
 }
 
 export async function registerHealthWorker(req, res) {
@@ -237,157 +223,140 @@ export async function registerHealthWorker(req, res) {
   });
 }
 
-export async function login(req, res) {
+// A real hash to compare against when the email is unknown, so "no such account" costs the same time as "wrong password".
+let dummyHash;
+const getDummyHash = async () => (dummyHash ||= await bcrypt.hash("not-a-real-password", BCRYPT_COST));
+
+const invalidCredentials = (req, res) => sendProblem(res, req, {
+  type: "/problems/invalid-credentials", title: "Incorrect email or password", status: 401,
+  detail: "The email or password is incorrect.", errors: [{ field: "password", code: "invalid_credentials" }],
+});
+
+/** Shared by login and admin login. Never says which of email/password was wrong. */
+async function authenticate(req, res, { adminOnly }) {
   const { email, password } = req.validated.body;
   const account = await Account.findOne({ email: email.toLowerCase() });
+  const eligible = account && (!adminOnly || ["admin", "super_admin"].includes(account.role));
 
-  if (!account) {
-    return sendProblem(res, req, {
-      type: "/problems/account-not-found",
-      title: "Account not found",
-      status: 404,
-      detail: "No AYOMAMA account exists with this email address.",
-      errors: [{ field: "email", code: "account_not_found" }],
+  if (eligible && account.security?.lockedUntil && account.security.lockedUntil > new Date()) {
+    res.setHeader("Retry-After", String(Math.ceil((account.security.lockedUntil - Date.now()) / 1000)));
+    sendProblem(res, req, {
+      type: "/problems/too-many-requests", title: "Account temporarily locked", status: 429,
+      detail: `Too many incorrect attempts. Try again in ${Math.ceil((account.security.lockedUntil - Date.now()) / 60000)} minutes, or reset your password.`,
+      errors: [{ field: "password", code: "account_locked" }],
     });
+    return null;
   }
 
-  if (!(await bcrypt.compare(password, account.passwordHash))) {
-    return sendProblem(res, req, {
-      type: "/problems/incorrect-password",
-      title: "Incorrect password",
-      status: 401,
-      detail: "The password entered for this email address is incorrect.",
-      errors: [{ field: "password", code: "incorrect_password" }],
-    });
-  }
-
-  if (account.role === "admin" || account.role === "super_admin") {
-    const adminProfile = await AdminProfile.findOne({ account: account._id });
-    if (!adminProfile) {
-      return sendProblem(res, req, {
-        type: "https://veridom.com/problems/forbidden",
-        title: "Admin profile missing",
-        status: 403,
-        detail: "This admin account is not configured correctly.",
-        errors: [{ field: "role", code: "admin_profile_missing" }],
-      });
+  const ok = await bcrypt.compare(password, eligible ? account.passwordHash : await getDummyHash());
+  if (!eligible || !ok) {
+    if (eligible) {
+      const updated = await Account.findOneAndUpdate({ _id: account._id }, { $inc: { "security.failedLogins": 1 } }, { new: true });
+      if (updated.security.failedLogins >= LOCK_AFTER) {
+        await Account.updateOne({ _id: account._id }, { $set: { "security.failedLogins": 0, "security.lockedUntil": new Date(Date.now() + LOCK_MINUTES * 60_000) } });
+        await audit({ actor: account._id, action: "auth.account_locked", subjectType: "Account", subjectId: account._id, meta: { minutes: LOCK_MINUTES } });
+      }
     }
+    invalidCredentials(req, res);
+    return null;
   }
 
+  if (account.status === "suspended") {
+    sendProblem(res, req, { type: "/problems/forbidden", title: "Account suspended", status: 403, detail: "This account has been suspended. Please contact support.", errors: [{ field: "account", code: "suspended" }] });
+    return null;
+  }
+  if (["admin", "super_admin"].includes(account.role) && !(await AdminProfile.findOne({ account: account._id }))) {
+    sendProblem(res, req, { type: "https://veridom.com/problems/forbidden", title: "Admin profile missing", status: 403, detail: "This admin account is not configured correctly.", errors: [{ field: "role", code: "admin_profile_missing" }] });
+    return null;
+  }
+  if (account.security?.failedLogins || account.security?.lockedUntil) {
+    await Account.updateOne({ _id: account._id }, { $set: { "security.failedLogins": 0, "security.lockedUntil": null } });
+  }
+  return account;
+}
+
+export async function login(req, res) {
+  const account = await authenticate(req, res, { adminOnly: false });
+  if (!account) return;
   const tokens = await issueSession(account, req, res);
-  return sendSuccess(res, {
-    message: "Login successful.",
-    data: {
-      tokens,
-      account: await serializeAccount(account),
-    },
-  });
+  return sendSuccess(res, { message: "Login successful.", data: { tokens, account: await serializeAccount(account) } });
 }
 
 export async function adminLogin(req, res) {
-  const { email, password } = req.validated.body;
-  const account = await Account.findOne({ email: email.toLowerCase() });
-
-  if (!account || !["admin", "super_admin"].includes(account.role)) {
-    return sendProblem(res, req, {
-      type: "/problems/account-not-found",
-      title: "Admin account not found",
-      status: 404,
-      detail: "No admin account exists with this email address.",
-      errors: [{ field: "email", code: "account_not_found" }],
-    });
-  }
-
-  if (!(await bcrypt.compare(password, account.passwordHash))) {
-    return sendProblem(res, req, {
-      type: "/problems/incorrect-password",
-      title: "Incorrect password",
-      status: 401,
-      detail: "The password entered for this admin account is incorrect.",
-      errors: [{ field: "password", code: "incorrect_password" }],
-    });
-  }
-
+  const account = await authenticate(req, res, { adminOnly: true });
+  if (!account) return;
   const tokens = await issueSession(account, req, res);
-  return sendSuccess(res, {
-    message: "Admin login successful.",
-    data: {
-      tokens,
-      account: await serializeAccount(account),
-    },
-  });
+  return sendSuccess(res, { message: "Admin login successful.", data: { tokens, account: await serializeAccount(account) } });
 }
 
+const refreshInvalid = (req, res, code = "invalid") => sendProblem(res, req, {
+  type: "https://veridom.com/problems/unauthorized", title: "Refresh token invalid", status: 401,
+  detail: "This session has ended. Please sign in again.", errors: [{ field: "refreshToken", code }],
+});
+
+/** Rotating refresh tokens: each can be used exactly once. Presenting an already-used one means it leaked, so its whole login family is revoked. */
 export async function refresh(req, res) {
   const incomingToken = req.body?.refreshToken || req.cookies?.[REFRESH_COOKIE];
-
   if (!incomingToken) {
     return sendProblem(res, req, {
-      type: "https://veridom.com/problems/unauthorized",
-      title: "Refresh token missing",
-      status: 401,
-      detail: "A refresh token is required to renew this session.",
-      errors: [{ field: "refreshToken", code: "missing" }],
+      type: "https://veridom.com/problems/unauthorized", title: "Refresh token missing", status: 401,
+      detail: "A refresh token is required to renew this session.", errors: [{ field: "refreshToken", code: "missing" }],
     });
   }
 
-  try {
-    const payload = verifyRefreshToken(incomingToken);
-    const account = await Account.findById(payload.sub);
-    const incomingHash = hashValue(incomingToken);
+  let payload;
+  try { payload = verifyRefreshToken(incomingToken); } catch { return refreshInvalid(req, res, "expired_or_invalid"); }
+  const hash = hashValue(incomingToken);
 
-    if (!account || !(account.refreshTokens || []).some((token) => token.tokenHash === incomingHash)) {
-      return sendProblem(res, req, {
-        type: "https://veridom.com/problems/unauthorized",
-        title: "Refresh token invalid",
-        status: 401,
-        detail: "This refresh token is no longer valid.",
-        errors: [{ field: "refreshToken", code: "invalid" }],
-      });
+  // Atomic take: of two simultaneous refreshes with the same token, only one gets the old entry back.
+  const before = await Account.findOneAndUpdate({ _id: payload.sub, "refreshTokens.tokenHash": hash }, { $pull: { refreshTokens: { tokenHash: hash } } }, { new: false });
+  if (!before) {
+    if (payload.fam) {
+      await Account.updateOne({ _id: payload.sub }, { $pull: { refreshTokens: { family: payload.fam } } });
+      await audit({ actor: payload.sub, action: "auth.refresh_token_reuse", subjectType: "Account", subjectId: payload.sub, meta: { family: payload.fam } });
     }
-
-    account.refreshTokens = (account.refreshTokens || []).filter((token) => token.tokenHash !== incomingHash);
-    const tokens = await issueSession(account, req, res);
-
-    return sendSuccess(res, {
-      message: "Session refreshed.",
-      data: {
-        tokens,
-        account: await serializeAccount(account),
-      },
-    });
-  } catch (error) {
-    return sendProblem(res, req, {
-      type: "https://veridom.com/problems/unauthorized",
-      title: "Refresh token invalid",
-      status: 401,
-      detail: "This refresh token has expired or is invalid.",
-      errors: [{ field: "refreshToken", code: "expired_or_invalid" }],
-    });
+    return refreshInvalid(req, res, "reused");
   }
+  if (before.status === "suspended") {
+    return sendProblem(res, req, { type: "/problems/forbidden", title: "Account suspended", status: 403, detail: "This account has been suspended. Please contact support.", errors: [{ field: "account", code: "suspended" }] });
+  }
+
+  const account = await Account.findById(before._id);
+  const tokens = await issueSession(account, req, res, { family: payload.fam || undefined });
+  return sendSuccess(res, { message: "Session refreshed.", data: { tokens, account: await serializeAccount(account) } });
 }
 
 export async function logout(req, res) {
   const incomingToken = req.body?.refreshToken || req.cookies?.[REFRESH_COOKIE];
+  const pull = [{ _id: req.auth?.sessionId }];
+  if (incomingToken) pull.push({ tokenHash: hashValue(incomingToken) });
+  await Account.updateOne({ _id: req.account._id }, { $pull: { refreshTokens: { $or: pull } } }); // the access token stops working immediately too
+  clearRefreshCookie(res);
+  return sendSuccess(res, { message: "Logout successful.", data: null });
+}
 
-  if (req.account && incomingToken) {
-    const incomingHash = hashValue(incomingToken);
-    req.account.refreshTokens = (req.account.refreshTokens || []).filter((token) => token.tokenHash !== incomingHash);
-    await req.account.save();
-  }
+export async function logoutAll(req, res) {
+  await Account.updateOne({ _id: req.account._id }, { $set: { refreshTokens: [] } });
+  await audit({ actor: req.account._id, action: "auth.logout_all", subjectType: "Account", subjectId: req.account._id });
+  clearRefreshCookie(res);
+  return sendSuccess(res, { message: "Signed out of every device.", data: null });
+}
 
-  const cookieOptions = refreshCookieOptions();
-  res.clearCookie(REFRESH_COOKIE, {
-    httpOnly: cookieOptions.httpOnly,
-    secure: cookieOptions.secure,
-    sameSite: cookieOptions.sameSite,
-    path: cookieOptions.path,
-  });
-
+export async function listSessions(req, res) {
+  const now = new Date();
+  const rows = (req.account.refreshTokens || []).filter((t) => t.expiresAt > now);
   return sendSuccess(res, {
-    message: "Logout successful.",
-    data: null,
+    message: "Sessions loaded.",
+    data: rows.map((t) => ({ id: t._id, device: t.userAgent || "Unknown device", signedInAt: t.createdAt || null, lastUsedAt: t.lastUsedAt, expiresAt: t.expiresAt, current: String(t._id) === req.auth.sessionId })).reverse(),
   });
+}
+
+export async function revokeSession(req, res) {
+  const r = await Account.updateOne({ _id: req.account._id, "refreshTokens._id": req.validated.params.id }, { $pull: { refreshTokens: { _id: req.validated.params.id } } });
+  if (!r.matchedCount) {
+    return sendProblem(res, req, { type: "/problems/not-found", title: "Not found", status: 404, detail: "Session not found.", errors: [{ field: "id", code: "not_found" }] });
+  }
+  return sendSuccess(res, { message: "Session ended.", data: { id: req.validated.params.id } });
 }
 
 export async function me(req, res) {
@@ -397,196 +366,80 @@ export async function me(req, res) {
   });
 }
 
-export async function forgotPassword(req, res) {
-  const { email } = req.validated.body;
-  const account = await Account.findOne({ email: email.toLowerCase() });
+const OTP_TTL_MS = 10 * 60 * 1000;
+const RESEND_MS = 60 * 1000;
+const otpInvalid = (req, res) => sendProblem(res, req, {
+  type: "https://veridom.com/problems/otp-invalid", title: "Invalid or expired code", status: 400,
+  detail: "The code is incorrect or has expired. Request a new one.", errors: [{ field: "otp", code: "invalid_otp" }],
+});
 
-  if (!account) {
-    return sendProblem(res, req, {
-      type: "https://veridom.com/problems/not-found",
-      title: "Account not found",
-      status: 404,
-      detail: "No account exists for this email address.",
-      errors: [{ field: "email", code: "not_found" }],
-    });
-  }
+/** Same answer whether or not the account exists, so this can't be used to find out who has an account. */
+export async function forgotPassword(req, res) {
+  const email = req.validated.body.email.toLowerCase();
+  const generic = () => sendSuccess(res, { message: "If an account exists for this email, a reset code has been sent.", data: { email, expiresInSeconds: OTP_TTL_MS / 1000 } });
+  const account = await Account.findOne({ email });
+  if (!account || account.status === "suspended") return generic();
 
   const now = new Date();
-  if (account.passwordReset?.resendAvailableAt && account.passwordReset.resendAvailableAt > now) {
-    return sendProblem(res, req, {
-      type: "https://veridom.com/problems/too-many-requests",
-      title: "OTP recently sent",
-      status: 429,
-      detail: "Please wait before requesting another reset code.",
-      errors: [{ field: "email", code: "otp_cooldown" }],
-    });
-  }
+  if (account.passwordReset?.resendAvailableAt && account.passwordReset.resendAvailableAt > now) return generic(); // cooldown, silently
 
   const otp = generateOtp();
-  account.passwordReset = {
-    otpHash: hashValue(otp),
-    expiresAt: new Date(Date.now() + 10 * 60 * 1000),
-    attempts: 0,
-    resendAvailableAt: new Date(Date.now() + 60 * 1000),
-    verifiedAt: null,
-  };
-  await account.save();
-
-  await sendPasswordResetOtpEmail({ email: account.email, otp });
-
-  return sendSuccess(res, {
-    message: "Password reset OTP sent successfully.",
-    data: {
-      email: account.email,
-      expiresInSeconds: 600,
-    },
-  });
+  await Account.updateOne({ _id: account._id }, { $set: { passwordReset: { otpHash: hashOtp(email, otp), expiresAt: new Date(Date.now() + OTP_TTL_MS), attempts: 0, resendAvailableAt: new Date(Date.now() + RESEND_MS), verifiedAt: null } } });
+  // Not awaited: a slow mail provider must not make "exists" distinguishable from "doesn't exist" by timing.
+  sendPasswordResetOtpEmail({ email: account.email, otp }).catch((error) => console.error("reset email failed:", error?.message));
+  return generic();
 }
 
 export async function adminForgotPassword(req, res) {
-  const { email } = req.validated.body;
-  const account = await Account.findOne({
-    email: email.toLowerCase(),
-    role: { $in: ["admin", "super_admin"] },
-  });
-
-  if (!account) {
-    return sendProblem(res, req, {
-      type: "https://veridom.com/problems/not-found",
-      title: "Account not found",
-      status: 404,
-      detail: "No admin account exists for this email address.",
-      errors: [{ field: "email", code: "not_found" }],
-    });
-  }
-
-  req.validated.body.email = account.email;
+  const email = req.validated.body.email.toLowerCase();
+  const account = await Account.findOne({ email, role: { $in: ["admin", "super_admin"] } }).select("_id");
+  if (!account) return sendSuccess(res, { message: "If an account exists for this email, a reset code has been sent.", data: { email, expiresInSeconds: OTP_TTL_MS / 1000 } });
   return forgotPassword(req, res);
 }
 
+/**
+ * Spends one of the attempts BEFORE comparing, in a single atomic step, so parallel guesses can't beat the limit.
+ * Returns the account when the code matches; sends the error and returns null otherwise.
+ */
+async function spendOtpAttempt(req, res, { email, otp }) {
+  const addr = email.toLowerCase();
+  const doc = await Account.findOneAndUpdate(
+    { email: addr, "passwordReset.otpHash": { $ne: null }, "passwordReset.expiresAt": { $gt: new Date() }, "passwordReset.attempts": { $lt: OTP_MAX_ATTEMPTS } },
+    { $inc: { "passwordReset.attempts": 1 } },
+    { new: true },
+  );
+  if (!doc) { otpInvalid(req, res); return null; }
+  if (!safeEqual(doc.passwordReset.otpHash, hashOtp(addr, otp))) {
+    if (doc.passwordReset.attempts >= OTP_MAX_ATTEMPTS) await Account.updateOne({ _id: doc._id }, { $set: { "passwordReset.otpHash": null } }); // burned: a new code is required
+    otpInvalid(req, res);
+    return null;
+  }
+  return doc;
+}
+
 export async function verifyResetOtp(req, res) {
-  const { email, otp } = req.validated.body;
-  const account = await Account.findOne({ email: email.toLowerCase() });
-
-  if (!account || !account.passwordReset?.otpHash) {
-    return sendProblem(res, req, {
-      type: "https://veridom.com/problems/not-found",
-      title: "Reset request not found",
-      status: 404,
-      detail: "There is no active reset request for this email.",
-      errors: [{ field: "email", code: "reset_request_not_found" }],
-    });
-  }
-
-  if (account.passwordReset.expiresAt < new Date()) {
-    return sendProblem(res, req, {
-      type: "https://veridom.com/problems/otp-expired",
-      title: "OTP expired",
-      status: 400,
-      detail: "This OTP has expired. Please request another one.",
-      errors: [{ field: "otp", code: "expired_otp" }],
-    });
-  }
-
-  if (account.passwordReset.attempts >= 5) {
-    return sendProblem(res, req, {
-      type: "https://veridom.com/problems/too-many-requests",
-      title: "Too many invalid attempts",
-      status: 429,
-      detail: "Too many invalid OTP attempts. Please request a new code.",
-      errors: [{ field: "otp", code: "attempt_limit_reached" }],
-    });
-  }
-
-  if (account.passwordReset.otpHash !== hashValue(otp)) {
-    account.passwordReset.attempts += 1;
-    await account.save();
-    return sendProblem(res, req, {
-      type: "https://veridom.com/problems/otp-invalid",
-      title: "Invalid OTP",
-      status: 400,
-      detail: "The code you entered is incorrect.",
-      errors: [{ field: "otp", code: "invalid_otp" }],
-    });
-  }
-
-  account.passwordReset.verifiedAt = new Date();
-  await account.save();
-
-  return sendSuccess(res, {
-    message: "OTP verified successfully.",
-    data: { verified: true },
-  });
+  const account = await spendOtpAttempt(req, res, req.validated.body);
+  if (!account) return;
+  await Account.updateOne({ _id: account._id }, { $set: { "passwordReset.verifiedAt": new Date() } });
+  return sendSuccess(res, { message: "OTP verified successfully.", data: { verified: true } });
 }
 
 export async function resetPassword(req, res) {
-  const { email, otp, newPassword } = req.validated.body;
-  const account = await Account.findOne({ email: email.toLowerCase() });
-
-  if (!account || !account.passwordReset?.otpHash) {
-    return sendProblem(res, req, {
-      type: "https://veridom.com/problems/not-found",
-      title: "Reset request not found",
-      status: 404,
-      detail: "There is no active reset request for this email.",
-      errors: [{ field: "email", code: "reset_request_not_found" }],
-    });
-  }
-
-  if (account.passwordReset.expiresAt < new Date()) {
-    return sendProblem(res, req, {
-      type: "https://veridom.com/problems/otp-expired",
-      title: "OTP expired",
-      status: 400,
-      detail: "This OTP has expired. Please request another one.",
-      errors: [{ field: "otp", code: "expired_otp" }],
-    });
-  }
-
-  if (account.passwordReset.otpHash !== hashValue(otp)) {
-    return sendProblem(res, req, {
-      type: "https://veridom.com/problems/otp-invalid",
-      title: "Invalid OTP",
-      status: 400,
-      detail: "The code you entered is incorrect.",
-      errors: [{ field: "otp", code: "invalid_otp" }],
-    });
-  }
-
-  account.passwordHash = await bcrypt.hash(newPassword, 10);
-  account.passwordReset = {
-    otpHash: null,
-    expiresAt: null,
-    attempts: 0,
-    resendAvailableAt: null,
-    verifiedAt: null,
-  };
-  account.refreshTokens = [];
-  await account.save();
-
-  return sendSuccess(res, {
-    message: "Password reset successful.",
-    data: null,
-  });
+  const { newPassword } = req.validated.body;
+  const account = await spendOtpAttempt(req, res, req.validated.body);
+  if (!account) return;
+  // Single use, even if the same valid code is submitted twice at once.
+  const used = await Account.updateOne(
+    { _id: account._id, "passwordReset.otpHash": account.passwordReset.otpHash },
+    { $set: { passwordHash: await bcrypt.hash(newPassword, BCRYPT_COST), passwordReset: { otpHash: null, expiresAt: null, attempts: 0, resendAvailableAt: null, verifiedAt: null }, refreshTokens: [], "security.failedLogins": 0, "security.lockedUntil": null, "security.passwordChangedAt": new Date() } },
+  );
+  if (!used.modifiedCount) return otpInvalid(req, res);
+  await emitEvent("notification.requested", { recipientAccountIds: [String(account._id)], category: "account_security", title: "Your password was changed", body: "If this wasn't you, reset your password again and contact support.", data: { type: "password_reset" } }, { dedupeKey: `pwreset:${account._id}:${Date.now()}` });
+  return sendSuccess(res, { message: "Password reset successful.", data: null });
 }
 
 export async function adminResetPassword(req, res) {
-  const { email } = req.validated.body;
-  const account = await Account.findOne({
-    email: email.toLowerCase(),
-    role: { $in: ["admin", "super_admin"] },
-  });
-
-  if (!account) {
-    return sendProblem(res, req, {
-      type: "https://veridom.com/problems/not-found",
-      title: "Account not found",
-      status: 404,
-      detail: "No admin account exists for this email address.",
-      errors: [{ field: "email", code: "not_found" }],
-    });
-  }
-
-  req.validated.body.email = account.email;
+  const account = await Account.findOne({ email: req.validated.body.email.toLowerCase(), role: { $in: ["admin", "super_admin"] } }).select("_id");
+  if (!account) return otpInvalid(req, res);
   return resetPassword(req, res);
 }

@@ -1,0 +1,26 @@
+# Local development / test infrastructure only. Bound to 127.0.0.1.
+# Credentials here are throwaway dev values, never used outside this machine.
+services:
+  mongo:
+    image: mongo:7
+    ports: ["127.0.0.1:27018:27017"]
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try{rs.status().ok}catch(e){rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]}).ok}"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+    volumes: ["mongo-data:/data/db"]
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports: ["127.0.0.1:5673:5672", "127.0.0.1:15673:15672"]
+    environment:
+      RABBITMQ_DEFAULT_USER: ayomama
+      RABBITMQ_DEFAULT_PASS: ayomama-dev
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+volumes:
+  mongo-data:

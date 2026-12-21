@@ -2,7 +2,7 @@ import { ZodError } from "zod";
 import { buildProblemType, sendProblem } from "../utils/problem.js";
 
 export function validateRequest(schema) {
-  return (req, res, next) => {
+  const middleware = (req, res, next) => {
     try {
       req.validated = schema.parse({
         body: req.body,
@@ -33,4 +33,6 @@ export function validateRequest(schema) {
       });
     }
   };
+  middleware.schema = schema; // read by the API documentation generator
+  return middleware;
 }

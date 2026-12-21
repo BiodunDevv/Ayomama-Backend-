@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AYOMAMA API reference</title>
+<meta name="claude:search" content="Reference documentation for the AYOMAMA maternal health API, split into sections for mothers, health workers and partners plus authentication. Every endpoint shows who can call it, its payload fields and allowed values, real request and response examples for each scenario including errors, and measured speed. A plain, mostly monochrome API docs site, like a trimmed-down Stripe or Swagger reference.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a quiet reference page. Top tabs choose a sector; a sticky list of feature groups sits left; each endpoint is one collapsible row. One accent only. */
+:root {
+  --bg: #fafaf8;
+  --panel: #ffffff;
+  --ink: #1a1e1d;
+  --muted: #5d6663;
+  --line: #e3e4df;
+  --accent: #0f5c52;
+  --code: #f3f4f0;
+  --ok: #1d6b3a;
+  --warn: #8a5a00;
+  --bad: #a3322b;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111413; --panel: #171b1a; --ink: #e8ebe9; --muted: #98a29e; --line: #2a302e; --accent: #62c4b1; --code: #1c2120;
+    --ok: #7fd09a; --warn: #e0b45a; --bad: #ec8b84; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111413; --panel: #171b1a; --ink: #e8ebe9; --muted: #98a29e; --line: #2a302e; --accent: #62c4b1; --code: #1c2120;
+  --ok: #7fd09a; --warn: #e0b45a; --bad: #ec8b84; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); }
+a { color: var(--accent); text-underline-offset: 3px; }
+code, pre, .mono { font-family: var(--mono); font-size: 12.5px; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 20px; font-weight: 600; }
+h3 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.top { border-bottom: 1px solid var(--line); background: var(--bg); position: sticky; top: 0; z-index: 5; }
+.top-in { max-width: 1240px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 28px; min-height: 56px; flex-wrap: wrap; }
+.brand { font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+.brand span { color: var(--muted); font-weight: 400; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; }
+nav a { color: var(--muted); text-decoration: none; padding: 8px 12px; border-radius: 6px; font-size: 14px; }
+nav a:hover { color: var(--ink); background: var(--code); }
+nav a[aria-current="page"] { color: var(--ink); background: var(--code); font-weight: 500; }
+
+main { max-width: 1240px; margin: 0 auto; padding: 32px 20px 96px; }
+.lead { color: var(--muted); max-width: 68ch; margin-top: 8px; }
+.row { display: flex; gap: 16px; flex-wrap: wrap; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 24px; }
+.stat { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 14px 16px; }
+.stat b { display: block; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 13px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 28px; }
+.card { display: block; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 18px; text-decoration: none; color: inherit; }
+.card:hover { border-color: var(--accent); }
+.card h2 { font-size: 17px; }
+.card p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.card .n { margin-top: 12px; font-size: 13px; color: var(--accent); font-weight: 500; }
+section.block { margin-top: 44px; }
+section.block > h2 { margin-bottom: 14px; }
+.panel { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 18px; }
+.prose { max-width: 78ch; }
+.prose p + p, .prose p + ul, .prose ul + p { margin-top: 10px; }
+.prose ul { margin: 0; padding-left: 20px; }
+.prose li + li { margin-top: 4px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; align-items: baseline; }
+.kv dt { color: var(--muted); font-size: 13px; }
+.kv dd { margin: 0; }
+.steps { margin: 0; padding-left: 22px; }
+.steps li { margin: 6px 0; }
+.steps code { white-space: nowrap; }
+
+/* sector layout */
+.sector { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 36px; margin-top: 28px; align-items: start; }
+.side { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; padding-right: 4px; }
+.side ul { list-style: none; padding: 0; margin: 10px 0 0; }
+.side a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 6px; text-decoration: none; color: var(--muted); font-size: 14px; }
+.side a:hover { background: var(--code); color: var(--ink); }
+.side a span { font-variant-numeric: tabular-nums; }
+.field { width: 100%; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 8px 10px; font: inherit; font-size: 14px; }
+.hint { color: var(--muted); font-size: 13px; }
+.group { margin-top: 34px; }
+.group:first-of-type { margin-top: 20px; }
+.group > h2 { padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.group > h2 span { color: var(--muted); font-size: 13px; font-weight: 400; }
+details.ep { border-bottom: 1px solid var(--line); }
+details.ep > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 64px minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 11px 6px; }
+details.ep > summary::-webkit-details-marker { display: none; }
+details.ep > summary:hover { background: var(--code); }
+details.ep[open] > summary { background: var(--code); }
+.m { font-family: var(--mono); font-size: 11.5px; font-weight: 500; text-align: center; border: 1px solid var(--line); border-radius: 4px; padding: 2px 0; letter-spacing: 0.04em; background: var(--panel); }
+.m.GET { color: var(--accent); }
+.m.DELETE { color: var(--bad); }
+.path { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+.path i { font-style: normal; color: var(--muted); }
+.ttl { color: var(--muted); font-size: 14px; }
+.tags { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.tag { font-size: 11.5px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; color: var(--muted); white-space: nowrap; background: var(--panel); }
+.tag.pub { color: var(--accent); border-color: var(--accent); }
+.ep-body { padding: 8px 6px 26px 84px; display: grid; gap: 22px; }
+.ep-body h3 { margin-bottom: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 500; font-size: 12.5px; color: var(--muted); background: var(--code); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font-family: var(--mono); font-size: 11.5px; background: var(--code); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; white-space: nowrap; }
+.req { color: var(--bad); font-size: 12px; }
+.opt { color: var(--muted); font-size: 12px; }
+.sc { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; }
+.sc + .sc { margin-top: 10px; }
+.sc-h { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.sc-h b { font-weight: 500; }
+.sc-h .sp { flex: 1; }
+.st { font-family: var(--mono); font-size: 12px; font-weight: 500; border: 1px solid currentColor; border-radius: 4px; padding: 0 6px; }
+.st.s2 { color: var(--ok); } .st.s4 { color: var(--warn); } .st.s5 { color: var(--bad); }
+.who { color: var(--muted); font-size: 12.5px; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols > div { min-width: 0; }
+.cols > div + div { border-left: 1px solid var(--line); }
+.cl { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 8px 12px 0; }
+pre { margin: 0; padding: 6px 12px 12px; overflow: auto; max-height: 340px; white-space: pre; background: transparent; }
+.k { color: var(--ink); } .s { color: var(--accent); } .l { color: var(--muted); }
+.cp { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 2px 10px; font-size: 12.5px; cursor: pointer; }
+.cp:hover { border-color: var(--accent); }
+.note { color: var(--muted); font-size: 13px; }
+.empty { color: var(--muted); padding: 24px 0; }
+
+/* enums, performance */
+.enum-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; margin-top: 18px; }
+.enum { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 14px 16px; }
+.enum h3 { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--ink); margin-bottom: 8px; }
+.enum .note { margin-top: 8px; }
+.bar { height: 6px; background: var(--code); border-radius: 3px; min-width: 90px; position: relative; overflow: hidden; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 3px; }
+.foot { margin-top: 56px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 900px) {
+  .sector { grid-template-columns: 1fr; gap: 16px; }
+  .side { position: static; max-height: none; }
+  .side ul { display: flex; flex-wrap: wrap; gap: 4px; }
+  .ep-body { padding-left: 6px; }
+  details.ep > summary { grid-template-columns: 56px minmax(0, 1fr); }
+  details.ep > summary .ttl, details.ep > summary .tags { grid-column: 1 / -1; justify-content: flex-start; }
+  .cols { grid-template-columns: 1fr; }
+  .cols > div + div { border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .15s; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand">AYOMAMA <span>API reference</span></div>
+  <nav id="nav" aria-label="Sections"></nav>
+</div></header>
+<main id="app"><p class="empty">Loading the reference…</p></main>
+
+<script>
+(() => {
+const SECTIONS = [
+  ["overview", "Overview"], ["authentication", "Authentication"], ["mothers", "Mothers"],
+  ["health-workers", "Health workers"], ["partners", "Partners"], ["enums", "Enums"], ["performance", "Performance"],
+];
+const SECTOR_KEY = { mothers: "mother", "health-workers": "health_worker", partners: "partner", authentication: "authentication" };
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmtMs = (n) => (n == null ? "–" : n < 10 ? n.toFixed(1) : Math.round(n)) + " ms";
+const roleName = { mother: "Mother", partner: "Partner", health_worker: "Health worker", admin: "Admin", super_admin: "Super admin" };
+let D, byId = new Map();
+
+/* ---------- JSON display ---------- */
+function colorJson(value) {
+  const txt = JSON.stringify(value, null, 2);
+  if (txt === undefined) return "";
+  return esc(txt).replace(/(&quot;(?:\\.|[^&\\])*?&quot;)(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?)/g, (m, str, colon, lit, num) => {
+    if (str) return colon ? `<span class="k">${str}</span>${colon}` : `<span class="s">${str}</span>`;
+    return `<span class="l">${m}</span>`;
+  });
+}
+const isEmpty = (o) => !o || (typeof o === "object" && !Object.keys(o).length);
+function requestText(ep, sc) {
+  const params = sc.request?.params || {};
+  const url = "/api/v1" + ep.path.replace(/\{(\w+)\}/g, (_, k) => params[k] ?? `{${k}}`);
+  const q = sc.request?.query && Object.keys(sc.request.query).length ? "?" + new URLSearchParams(sc.request.query).toString() : "";
+  return `${ep.method} ${url}${q}`;
+}
+function curl(ep, sc) {
+  const auth = ep.auth ? ` \\\n  -H "Authorization: Bearer $ACCESS_TOKEN"` : "";
+  const body = !isEmpty(sc.request?.body) && !["GET", "DELETE"].includes(ep.method) ? ` \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(sc.request.body)}'` : "";
+  return `curl -X ${ep.method} "$BASE${requestText(ep, sc).split(" ")[1].replace("/api/v1", "")}"${auth}${body}`;
+}
+function copy(text, btn) {
+  const done = () => { const t = btn.textContent; btn.textContent = "Copied"; setTimeout(() => (btn.textContent = t), 1400); };
+  try { navigator.clipboard.writeText(text).then(done, () => {}); } catch { /* clipboard unavailable */ }
+}
+
+/* ---------- endpoint rendering ---------- */
+const pathHtml = (p) => esc(p).replace(/\{(\w+)\}/g, '<i>{$1}</i>');
+const valueChips = (vals) => `<div class="chips">${vals.map((v) => `<span class="chip">${v === null ? "null" : v === "" ? "(empty)" : esc(v)}</span>`).join("")}</div>`;
+
+function fieldTable(rows, kind) {
+  if (!rows.length) return "";
+  const head = kind === "query" ? "Query parameters" : kind === "path" ? "Path parameters" : "Payload (JSON body)";
+  return `<div><h3>${head}</h3><div class="tw"><table><thead><tr><th>Field</th><th>Type</th><th>Allowed values</th><th>Notes</th></tr></thead><tbody>${rows.map((r) =>
+    `<tr><td class="mono">${esc(r.name)} ${r.required ? '<span class="req">required</span>' : kind === "path" ? "" : '<span class="opt">optional</span>'}</td><td class="mono">${esc(r.type)}</td><td>${r.values ? valueChips(r.values) : "–"}</td><td class="note">${esc(r.notes || "")}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+
+function scenarioHtml(ep, sc, i) {
+  const cls = sc.status < 300 ? "s2" : sc.status < 500 ? "s4" : "s5";
+  const hasBody = !isEmpty(sc.request?.body);
+  const respShown = sc.response === null ? "(no body)" : colorJson(sc.response);
+  return `<div class="sc"><div class="sc-h"><span class="st ${cls}">${sc.status}</span><b>${esc(sc.label)}</b><span class="who">as ${esc(sc.as)}</span><span class="sp"></span><span class="who mono">${fmtMs(sc.ms)}</span><button class="cp" data-curl="${ep.id}::${i}" type="button">Copy curl</button></div>
+  <div class="cols"><div><div class="cl">Request</div><pre><span class="l">${esc(requestText(ep, sc))}</span>${hasBody ? "\n\n" + colorJson(sc.request.body) : ""}</pre></div>
+  <div><div class="cl">Response${sc.retryAfter ? ` · Retry-After ${esc(sc.retryAfter)}s` : ""}</div><pre>${respShown}</pre></div></div></div>`;
+}
+
+function endpointHtml(ep, sectorKey) {
+  const roles = ep.public ? ["Anyone"] : ep.roles.filter((r) => r !== "super_admin" || ep.roles.length === 1).map((r) => roleName[r]);
+  const alsoIn = ["mother", "health_worker", "partner"].filter((r) => r !== sectorKey && ep.roles.includes(r)).map((r) => roleName[r]);
+  const t = ep.timing;
+  const summaryTitle = ep.title || humanize(ep);
+  return `<details class="ep" data-search="${esc((ep.method + " " + ep.path + " " + summaryTitle).toLowerCase())}"><summary>
+    <span class="m ${ep.method}">${ep.method}</span><span class="path">${pathHtml(ep.path)}</span><span class="ttl">${esc(summaryTitle)}</span>
+    <span class="tags">${ep.public ? '<span class="tag pub">Public</span>' : '<span class="tag">Signed in</span>'}${t ? `<span class="tag mono">p95 ${fmtMs(t.p95)}</span>` : ""}</span></summary>
+    <div class="ep-body">
+      <div class="kv"><dt>Who can call</dt><dd>${roles.join(", ")}${!ep.public && ep.roles.length === 1 ? " only" : ""}</dd>
+        ${alsoIn.length ? `<dt>Also available to</dt><dd>${alsoIn.join(", ")}</dd>` : ""}
+        ${ep.limits ? `<dt>Rate limits</dt><dd>${ep.limits.map((l) => `${l.limit} per ${l.windowSec >= 3600 ? l.windowSec / 3600 + " h" : l.windowSec >= 60 ? l.windowSec / 60 + " min" : l.windowSec + " s"}`).join(" · ")} (429 with Retry-After)</dd>` : ""}
+        ${t ? `<dt>Measured speed</dt><dd class="mono">p50 ${fmtMs(t.p50)} · p95 ${fmtMs(t.p95)} over ${t.n} calls</dd>` : ep.firstMs != null ? `<dt>Measured speed</dt><dd class="mono">${fmtMs(ep.firstMs)} (single call)</dd>` : ""}</div>
+      ${fieldTable(ep.pathParams.map((p) => ({ ...p, required: true })), "path")}${fieldTable(ep.query, "query")}${fieldTable(ep.body, "body")}
+      <div><h3>Scenarios (${ep.scenarios.length})</h3>${ep.scenarios.map((sc, i) => scenarioHtml(ep, sc, i)).join("") || '<p class="note">No scenario recorded.</p>'}</div>
+    </div></details>`;
+}
+function humanize(ep) {
+  const last = ep.path.split("/").filter((s) => s && !s.startsWith("{")).pop() || "root";
+  const verb = { GET: "Read", POST: "Create", PATCH: "Update", PUT: "Replace", DELETE: "Delete" }[ep.method];
+  return `${verb} ${last.replace(/-/g, " ")}`;
+}
+
+/* ---------- pages ---------- */
+const JOURNEYS = {
+  authentication: ["Register with <code>POST /auth/register/mother</code>, <code>/partner</code> (needs the mother's invite code) or <code>/health-worker</code>. The response carries <code>tokens.accessToken</code> and <code>tokens.refreshToken</code>.",
+    "Send <code>Authorization: Bearer &lt;accessToken&gt;</code> on every other call. Access tokens last 15 minutes.", "On any 401, call <code>POST /auth/refresh</code> with the refresh token and store the new pair. A refresh token works once; reusing an old one ends that whole login.",
+    "Sign out with <code>POST /auth/logout</code> (this device) or <code>POST /auth/logout-all</code>. The access token stops working at once.", "Forgot password: <code>forgot-password</code> → <code>verify-reset-otp</code> → <code>reset-password</code>. The code is 4 digits, valid 10 minutes, 5 tries."],
+  mother: ["Register and finish onboarding with <code>PATCH /me/onboarding</code>.", "Fill the home screen: pregnancy, checklist, medicine reminders, vitals, meals, journal, appointments.", "Add emergency contacts. In an emergency, <code>POST /emergency/alerts</code> reaches every contact on every channel they have.",
+    "Invite a partner with <code>POST /partner-invites</code>; share a one-time care code so a health worker can ask for access, then approve what they may see.", "Join the community, message health workers, ask the assistant, read articles."],
+  health_worker: ["Register as a health worker and finish onboarding. Then the worker appears in the community directory.", "Add patients manually, or ask a mother for her one-time care code and send <code>POST /healthworker/care-requests</code>. She approves what you may see.",
+    "Record health logs with a risk status. Urgent and monitor patients rise to the top of the dashboard.", "Schedule visits and mark them completed or cancelled. Reply to mothers who message you."],
+  partner: ["The mother creates an invite and shares the code. Register with <code>POST /auth/register/partner</code> and the code, or accept it later from an existing partner account.", "Read the mother's home screen and appointments. Everything is read only.",
+    "Send a check-in or a suggestion. She accepts or rejects it, and only an accepted suggestion changes her checklist or appointments.", "Step away at any time with <code>DELETE /partner-invites/link</code>. The mother can remove you too."],
+};
+const BLURB = {
+  authentication: "Accounts, sessions and password recovery for every role.",
+  mothers: "Everything a mother sees: records, appointments, emergency, care team, partner link, community and assistant.",
+  "health-workers": "Patients, health logs, visits, care-team access, plus the shared community and assistant.",
+  partners: "A read-only window onto the mother, plus check-ins, suggestions and the community.",
+};
+
+function overview() {
+  const c = D.counts, t = D.tests;
+  const cards = [["authentication", "Authentication"], ["mothers", "Mothers"], ["health-workers", "Health workers"], ["partners", "Partners"]].map(([k, name]) => {
+    const n = D.sectors[SECTOR_KEY[k]].ids.length;
+    return `<a class="card" href="#${k}"><h2>${name}</h2><p>${BLURB[k]}</p><div class="n">${n} endpoints</div></a>`;
+  }).join("");
+  const errRows = D.errors.map((e) => `<tr><td class="mono">${e.status}</td><td class="mono">${esc(e.code)}</td><td>${esc(e.detail)}</td></tr>`).join("");
+  return `<h1>AYOMAMA API reference</h1>
+  <p class="lead">One API for mothers, health workers and partners. Every example on these pages is a real request and response captured from an automated end-to-end run against the running API, not hand-written.</p>
+  <div class="stats">
+    <div class="stat"><b>${c.documented}</b><span>endpoints for the three roles and sign-in</span></div>
+    <div class="stat"><b>${t.endpointsCovered} / ${t.endpointsTotal}</b><span>endpoints with a passing scenario</span></div>
+    <div class="stat"><b>${t.passed} / ${t.total}</b><span>end-to-end scenarios passing</span></div>
+    <div class="stat"><b>${fmtMs(Math.max(...D.speed.results.filter((r) => r.kind === "read").map((r) => r.p95)))}</b><span>slowest read, p95</span></div></div>
+  <div class="cards">${cards}</div>
+  <section class="block"><h2>Conventions</h2><div class="panel prose">
+    <dl class="kv">
+      <dt>Base URL</dt><dd class="mono">/api/v1</dd>
+      <dt>Format</dt><dd>JSON in, JSON out. Dates are ISO 8601 in UTC. Ids are 24-character strings.</dd>
+      <dt>Authentication</dt><dd class="mono">Authorization: Bearer &lt;accessToken&gt;</dd>
+      <dt>Success</dt><dd class="mono">{ "message": "…", "data": …, "meta": … }</dd>
+      <dt>Error</dt><dd class="mono">{ "type", "title", "status", "detail", "errors": [{ "field", "code", "message" }] }</dd>
+      <dt>Lists</dt><dd>Use <span class="mono">page</span> and <span class="mono">limit</span> (max 100). <span class="mono">meta</span> carries <span class="mono">page, limit, total, totalPages</span>. Chat and private messages page backwards with <span class="mono">before</span>.</dd>
+      <dt>Validation</dt><dd>Wrong or missing fields return 422 with one entry per field in <span class="mono">errors</span>.</dd>
+      <dt>Throttling</dt><dd>429 with a <span class="mono">Retry-After</span> header, in seconds.</dd>
+      <dt>Ownership</dt><dd>Another person's record answers 404, never 403, so ids cannot be probed.</dd>
+      <dt>Repeat-safe sends</dt><dd>Emergency alerts and partner messages accept an <span class="mono">idempotencyKey</span>. Sending the same key twice does not duplicate.</dd>
+      <dt>Responses in these pages</dt><dd>Lists in examples are shortened to two items.</dd></dl></div></section>
+  <section class="block"><h2>Error codes seen in the scenarios</h2><div class="tw"><table><thead><tr><th>Status</th><th>Code</th><th>What the person sees</th></tr></thead><tbody>${errRows}</tbody></table></div></section>
+  <p class="foot">Generated ${new Date(D.generatedAt).toUTCString()} from the live route table and the Playwright run. Admin endpoints are not part of this reference.</p>`;
+}
+
+function sector(page) {
+  const key = SECTOR_KEY[page];
+  const meta = D.sectors[key];
+  const eps = meta.ids.map((id) => byId.get(id));
+  const groups = new Map();
+  for (const ep of eps) { if (!groups.has(ep.group)) groups.set(ep.group, []); groups.get(ep.group).push(ep); }
+  const order = [...groups.keys()].sort((a, b) => D.groupOrder.indexOf(a) - D.groupOrder.indexOf(b));
+  const side = order.map((g) => `<li><a href="#${page}" data-jump="g-${slug(g)}">${esc(g)}<span>${groups.get(g).length}</span></a></li>`).join("");
+  const body = order.map((g) => `<section class="group" id="g-${slug(g)}"><h2>${esc(g)}<span>${groups.get(g).length} endpoints</span></h2>${groups.get(g).map((ep) => endpointHtml(ep, key)).join("")}</section>`).join("");
+  return `<h1>${esc(meta.title)}</h1><p class="lead">${BLURB[page]}</p>
+  <div class="panel prose" style="margin-top:20px"><h3 style="margin-bottom:8px">Typical journey</h3><ol class="steps">${JOURNEYS[key].map((s) => `<li>${s}</li>`).join("")}</ol></div>
+  <div class="sector"><aside class="side"><label class="hint" for="search">Filter endpoints</label><input id="search" class="field" type="search" placeholder="path or title" autocomplete="off"><ul>${side}</ul></aside>
+  <div id="list">${body}<p id="none" class="empty" hidden>No endpoint matches.</p></div></div>`;
+}
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+function enumsPage() {
+  const card = (e) => `<div class="enum"><h3>${esc(e.name)}</h3>${valueChips(e.values)}${e.note ? `<p class="note">${esc(e.note)}</p>` : ""}${e.usedBy?.length ? `<p class="note mono">${e.usedBy.slice(0, 4).map(esc).join("<br>")}${e.usedBy.length > 4 ? `<br>+ ${e.usedBy.length - 4} more` : ""}</p>` : ""}</div>`;
+  const req = D.enums.filter((e) => e.source === "request"), res = D.enums.filter((e) => e.source !== "request");
+  return `<h1>Enums</h1><p class="lead">Every fixed list of values the API accepts or returns. Send the value exactly as written, lower case unless shown otherwise.</p>
+  <section class="block"><h2>Values you send</h2><div class="enum-grid">${req.map(card).join("")}</div></section>
+  <section class="block"><h2>Values you receive</h2><div class="enum-grid">${res.map(card).join("")}</div></section>`;
+}
+
+function performance() {
+  const S = D.speed, b = S.budget, t = D.tests;
+  const row = (r, limit) => `<tr><td class="mono">${esc(r.route)}</td><td>${esc(r.who)}</td><td class="n mono">${fmtMs(r.p50)}</td><td class="n mono">${fmtMs(r.p95)}</td><td class="n mono">${fmtMs(r.max)}</td><td><div class="bar" title="p95 against budget"><i style="width:${Math.min(100, (r.p95 / limit) * 100)}%"></i></div></td></tr>`;
+  const table = (kind, limit) => `<div class="tw"><table><thead><tr><th>Endpoint</th><th>Caller</th><th class="n">p50</th><th class="n">p95</th><th class="n">Max</th><th>p95 vs budget (${limit} ms)</th></tr></thead><tbody>${S.results.filter((r) => r.kind === kind).sort((a, c) => c.p95 - a.p95).map((r) => row(r, limit)).join("")}</tbody></table></div>`;
+  const burst = S.results.find((r) => r.kind === "burst"), login = S.results.find((r) => r.kind === "auth");
+  return `<h1>Performance and test results</h1><p class="lead">Measured by Playwright against the running API and a real database on one machine. ${t.passed} of ${t.total} scenarios passed in ${(t.durationMs / 1000).toFixed(1)} s, and ${t.endpointsCovered} of ${t.endpointsTotal} endpoints were exercised.</p>
+  <div class="stats"><div class="stat"><b>${S.results.filter((r) => r.kind === "read").length}</b><span>read endpoints timed, ${S.samplesPerEndpoint} calls each</span></div>
+  <div class="stat"><b>${burst ? burst.wallMs + " ms" : "–"}</b><span>60 concurrent home-screen calls, all succeeded</span></div>
+  <div class="stat"><b>${login ? fmtMs(login.p95) : "–"}</b><span>sign-in p95 (password hashing included)</span></div>
+  <div class="stat"><b>${b.read.p95} ms</b><span>read budget at p95; writes ${b.write.p95} ms</span></div></div>
+  <section class="block"><h2>Reads</h2>${table("read", b.read.p95)}</section>
+  <section class="block"><h2>Writes (create, update, delete)</h2>${table("write", b.write.p95)}</section>
+  <section class="block"><h2>Method</h2><div class="panel prose"><ul>
+    <li>Each read is called once to warm caches, then ${S.samplesPerEndpoint} times in sequence. Each write cycle is create, update, delete, repeated 10 times.</li>
+    <li>Times are measured by the client, so they include the full round trip on the same machine. Real networks add latency; the server share is what these numbers show.</li>
+    <li>Password hashing is set to its cheapest setting in tests. Production sign-in is slower by design (roughly 150 to 300 ms).</li>
+    <li>The run fails if a read exceeds its budget at p95, so a slow endpoint cannot ship unnoticed.</li></ul></div></section>`;
+}
+
+/* ---------- routing ---------- */
+function render() {
+  const page = SECTIONS.some(([k]) => k === location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+  $("#nav").innerHTML = SECTIONS.map(([k, n]) => `<a href="#${k}" ${k === page ? 'aria-current="page"' : ""}>${n}</a>`).join("");
+  $("#app").innerHTML = page === "overview" ? overview() : page === "enums" ? enumsPage() : page === "performance" ? performance() : sector(page);
+  document.title = (page === "overview" ? "AYOMAMA API reference" : `${SECTIONS.find(([k]) => k === page)[1]} · AYOMAMA API`);
+  window.scrollTo(0, 0);
+  wire();
+}
+function wire() {
+  const app = $("#app");
+  app.querySelectorAll("[data-curl]").forEach((b) => b.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const [id, i] = b.dataset.curl.split("::");
+    const ep = byId.get(id);
+    copy(curl(ep, ep.scenarios[Number(i)]), b);
+  }));
+  app.querySelectorAll("[data-jump]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); document.getElementById(a.dataset.jump)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }));
+  const s = $("#search");
+  if (s) s.addEventListener("input", () => {
+    const q = s.value.trim().toLowerCase();
+    let shown = 0;
+    app.querySelectorAll("details.ep").forEach((d) => { const hit = !q || d.dataset.search.includes(q); d.hidden = !hit; if (hit) shown += 1; });
+    app.querySelectorAll(".group").forEach((g) => { g.hidden = ![...g.querySelectorAll("details.ep")].some((d) => !d.hidden); });
+    const none = $("#none"); if (none) none.hidden = shown > 0;
+  });
+}
+
+fetch("data.json", { cache: "no-store" }).then((r) => r.json()).then((data) => {
+  D = data;
+  D.endpoints.forEach((e) => byId.set(e.id, e));
+  window.addEventListener("hashchange", render);
+  render();
+}).catch(() => { $("#app").innerHTML = '<p class="empty">The reference data could not be loaded. Reload the page to try again.</p>'; });
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
