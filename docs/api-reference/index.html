@@ -149,6 +149,20 @@ pre { margin: 0; padding: 6px 12px 12px; overflow: auto; max-height: 340px; whit
 .enum .note { margin-top: 8px; }
 .bar { height: 6px; background: var(--code); border-radius: 3px; min-width: 90px; position: relative; overflow: hidden; }
 .bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 3px; }
+.base { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 16px 18px; margin-top: 22px; display: grid; gap: 10px; }
+.base-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.base-row .lbl { color: var(--muted); font-size: 13px; min-width: 92px; }
+.base-row code { background: var(--code); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; overflow-wrap: anywhere; }
+.live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 6px; }
+.strip { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; font-size: 13px; color: var(--muted); }
+.strip code { background: var(--code); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+.qs { display: grid; gap: 14px; margin-top: 4px; }
+.qs-step { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; overflow: hidden; }
+.qs-h { display: flex; gap: 12px; align-items: baseline; padding: 11px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.qs-h .num { font-family: var(--mono); color: var(--accent); font-weight: 500; }
+.qs-h b { font-weight: 600; }
+.qs-h .sp { flex: 1; }
+.qs-b { padding: 10px 14px 4px; color: var(--muted); font-size: 14px; }
 .foot { margin-top: 56px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
 
 @media (max-width: 900px) {
@@ -182,6 +196,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmtMs = (n) => (n == null ? "–" : n < 10 ? n.toFixed(1) : Math.round(n)) + " ms";
 const roleName = { mother: "Mother", partner: "Partner", health_worker: "Health worker", admin: "Admin", super_admin: "Super admin" };
+const HOST = "https://ayomama-backend-k66j.onrender.com";
+const BASE = HOST + "/api/v1";
 let D, byId = new Map();
 
 /* ---------- JSON display ---------- */
@@ -203,7 +219,7 @@ function requestText(ep, sc) {
 function curl(ep, sc) {
   const auth = ep.auth ? ` \\\n  -H "Authorization: Bearer $ACCESS_TOKEN"` : "";
   const body = !isEmpty(sc.request?.body) && !["GET", "DELETE"].includes(ep.method) ? ` \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(sc.request.body)}'` : "";
-  return `curl -X ${ep.method} "$BASE${requestText(ep, sc).split(" ")[1].replace("/api/v1", "")}"${auth}${body}`;
+  return `curl -X ${ep.method} "${HOST}${requestText(ep, sc).split(" ")[1]}"${auth}${body}`;
 }
 function copy(text, btn) {
   const done = () => { const t = btn.textContent; btn.textContent = "Copied"; setTimeout(() => (btn.textContent = t), 1400); };
@@ -281,12 +297,17 @@ function overview() {
   const errRows = D.errors.map((e) => `<tr><td class="mono">${e.status}</td><td class="mono">${esc(e.code)}</td><td>${esc(e.detail)}</td></tr>`).join("");
   return `<h1>AYOMAMA API reference</h1>
   <p class="lead">One API for mothers, health workers and partners. Every example on these pages is a real request and response captured from an automated end-to-end run against the running API, not hand-written.</p>
+  <div class="base"><div class="base-row"><span class="lbl"><span class="live"></span>Base URL</span><code>${BASE}</code><button class="cp" data-copy="${BASE}" type="button">Copy</button></div>
+    <div class="base-row"><span class="lbl">Health check</span><code>${HOST}/health</code><button class="cp" data-copy="${HOST}/health" type="button">Copy</button><a href="${HOST}/health" target="_blank" rel="noopener">Open</a></div>
+    <div class="base-row"><span class="lbl">OpenAPI file</span><code>${BASE}/docs/openapi.json</code><button class="cp" data-copy="${BASE}/docs/openapi.json" type="button">Copy</button><a href="${BASE}/docs/openapi.json" target="_blank" rel="noopener">Open</a></div>
+    <p class="note">Every path on these pages is relative to the base URL. The server sleeps when idle, so the first request after a quiet period can take up to a minute. Retry once if it times out.</p></div>
   <div class="stats">
     <div class="stat"><b>${c.documented}</b><span>endpoints for the three roles and sign-in</span></div>
     <div class="stat"><b>${t.endpointsCovered} / ${t.endpointsTotal}</b><span>endpoints with a passing scenario</span></div>
     <div class="stat"><b>${t.passed} / ${t.total}</b><span>end-to-end scenarios passing</span></div>
     <div class="stat"><b>${fmtMs(Math.max(...D.speed.results.filter((r) => r.kind === "read").map((r) => r.p95)))}</b><span>slowest read, p95</span></div></div>
   <div class="cards">${cards}</div>
+  <section class="block"><h2>Quick start</h2><p class="lead" style="margin-bottom:14px">Five calls take you from nothing to a saved reading. Run them in order in a terminal. Step 1 and 2 print a token; paste it into <code>ACCESS_TOKEN</code> and <code>REFRESH_TOKEN</code>.</p><div class="qs">${quickstart()}</div></section>
   <section class="block"><h2>Conventions</h2><div class="panel prose">
     <dl class="kv">
       <dt>Base URL</dt><dd class="mono">/api/v1</dd>
@@ -304,6 +325,22 @@ function overview() {
   <p class="foot">Generated ${new Date(D.generatedAt).toUTCString()} from the live route table and the Playwright run. Admin endpoints are not part of this reference.</p>`;
 }
 
+function quickstart() {
+  const steps = [
+    ["1", "Create an account", "POST /auth/register/mother", "No token needed. The response returns <code>data.tokens.accessToken</code> and <code>data.tokens.refreshToken</code>. Health workers use <code>/auth/register/health-worker</code>; partners use <code>/auth/register/partner</code> with the mother's invite code.",
+      `curl -X POST ${BASE}/auth/register/mother \\\n  -H "Content-Type: application/json" \\\n  -d '{"email":"you@example.com","password":"Sturdy-pass1","motherType":"pregnant","fullName":"Ada Obi","phoneNumber":"+2348031234567","address":"12 Marina Road, Lagos","dueDate":"2027-04-20T00:00:00.000Z","pregnancyWeek":22,"language":"en"}'`],
+    ["2", "Or sign in later", "POST /auth/login", "Same token pair. Five wrong passwords lock the account for 15 minutes (429).",
+      `curl -X POST ${BASE}/auth/login \\\n  -H "Content-Type: application/json" \\\n  -d '{"email":"you@example.com","password":"Sturdy-pass1"}'`],
+    ["3", "Call a protected endpoint", "GET /dashboard/summary", "Send the access token in the <code>Authorization</code> header. Access tokens last 15 minutes.",
+      `export ACCESS_TOKEN="paste-access-token"\ncurl ${BASE}/dashboard/summary \\\n  -H "Authorization: Bearer $ACCESS_TOKEN"`],
+    ["4", "Save a record", "POST /me/vitals", "A mother records a reading. A validation mistake returns 422 with one entry per field.",
+      `curl -X POST ${BASE}/me/vitals \\\n  -H "Authorization: Bearer $ACCESS_TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d '{"systolic":118,"diastolic":76,"weightKg":68.4}'`],
+    ["5", "Refresh when you get a 401", "POST /auth/refresh", "Each refresh token works once and returns a new pair. Reusing an old one ends that login on every device.",
+      `curl -X POST ${BASE}/auth/refresh \\\n  -H "Content-Type: application/json" \\\n  -d '{"refreshToken":"paste-refresh-token"}'`],
+  ];
+  return steps.map(([n, t, r, d, c]) => `<div class="qs-step"><div class="qs-h"><span class="num">${n}</span><b>${t}</b><span class="mono">${r}</span><span class="sp"></span><button class="cp" data-copy="${esc(c).replace(/&#10;/g, "&#10;")}" type="button">Copy curl</button></div><div class="qs-b">${d}</div><pre>${esc(c)}</pre></div>`).join("");
+}
+
 function sector(page) {
   const key = SECTOR_KEY[page];
   const meta = D.sectors[key];
@@ -314,6 +351,7 @@ function sector(page) {
   const side = order.map((g) => `<li><a href="#${page}" data-jump="g-${slug(g)}">${esc(g)}<span>${groups.get(g).length}</span></a></li>`).join("");
   const body = order.map((g) => `<section class="group" id="g-${slug(g)}"><h2>${esc(g)}<span>${groups.get(g).length} endpoints</span></h2>${groups.get(g).map((ep) => endpointHtml(ep, key)).join("")}</section>`).join("");
   return `<h1>${esc(meta.title)}</h1><p class="lead">${BLURB[page]}</p>
+  <div class="strip">Base URL <code>${BASE}</code><button class="cp" data-copy="${BASE}" type="button">Copy</button></div>
   <div class="panel prose" style="margin-top:20px"><h3 style="margin-bottom:8px">Typical journey</h3><ol class="steps">${JOURNEYS[key].map((s) => `<li>${s}</li>`).join("")}</ol></div>
   <div class="sector"><aside class="side"><label class="hint" for="search">Filter endpoints</label><input id="search" class="field" type="search" placeholder="path or title" autocomplete="off"><ul>${side}</ul></aside>
   <div id="list">${body}<p id="none" class="empty" hidden>No endpoint matches.</p></div></div>`;
@@ -364,6 +402,7 @@ function wire() {
     const ep = byId.get(id);
     copy(curl(ep, ep.scenarios[Number(i)]), b);
   }));
+  app.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); const t = document.createElement("textarea"); t.innerHTML = b.dataset.copy; copy(t.value, b); }));
   app.querySelectorAll("[data-jump]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); document.getElementById(a.dataset.jump)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }));
   const s = $("#search");
   if (s) s.addEventListener("input", () => {

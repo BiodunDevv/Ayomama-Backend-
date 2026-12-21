@@ -11,6 +11,7 @@ import Account from "./models/Account.js";
 // hard-coded number. Reminders move to the RabbitMQ worker (src/worker.js).
 
 const server = http.createServer(app);
+let stopEmbeddedWorker = null;
 
 async function attachRealtime() {
   let SocketIOServer = null;
@@ -63,11 +64,21 @@ async function start() {
   server.listen(env.port, () => {
     console.log(`server running on http://localhost:${env.port}`);
   });
+  // Free hosting has no separate worker service. EMBED_WORKER=true runs the relay, consumers and scheduler
+  // inside this process. Keep it off when a dedicated worker (npm run worker) is deployed.
+  if (process.env.EMBED_WORKER === "true") {
+    const { startWorker } = await import("./worker.js");
+    stopEmbeddedWorker = await startWorker();
+    console.log("[worker] running inside the web process");
+  }
 }
 
 function shutdown(signal) {
   console.log(`${signal} received, shutting down`);
-  server.close(() => process.exit(0));
+  server.close(async () => {
+    try { await stopEmbeddedWorker?.(); } catch { /* exiting anyway */ }
+    process.exit(0);
+  });
   setTimeout(() => process.exit(1), 10000).unref();
 }
 process.on("SIGTERM", () => shutdown("SIGTERM"));
