@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AYOMAMA API reference</title>
 <meta name="claude:search" content="Reference documentation for the AYOMAMA maternal health API, split into sections for mothers, health workers and partners plus authentication. Every endpoint shows who can call it, its payload fields and allowed values, real request and response examples for each scenario including errors, and measured speed. A plain, mostly monochrome API docs site, like a trimmed-down Stripe or Swagger reference.">
+<link rel="icon" href="logo.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -50,8 +51,12 @@ button { font: inherit; color: inherit; }
 
 .top { border-bottom: 1px solid var(--line); background: var(--bg); position: sticky; top: 0; z-index: 5; }
 .top-in { max-width: 1240px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 28px; min-height: 56px; flex-wrap: wrap; }
-.brand { font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
-.brand span { color: var(--muted); font-weight: 400; }
+.brand { display: flex; align-items: center; gap: 14px; white-space: nowrap; text-decoration: none; color: inherit; }
+.brand img { height: 30px; width: auto; display: block; }
+.brand span { color: var(--muted); font-weight: 500; font-size: 14px; padding-left: 14px; border-left: 1px solid var(--line); line-height: 22px; }
+.hero-logo { height: 44px; width: auto; display: block; margin-bottom: 18px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brand img, :root:not([data-theme="light"]) .hero-logo { background: #fff; border-radius: 6px; padding: 3px 8px; } }
+:root[data-theme="dark"] .brand img, :root[data-theme="dark"] .hero-logo { background: #fff; border-radius: 6px; padding: 3px 8px; }
 nav { display: flex; gap: 4px; flex-wrap: wrap; }
 nav a { color: var(--muted); text-decoration: none; padding: 8px 12px; border-radius: 6px; font-size: 14px; }
 nav a:hover { color: var(--ink); background: var(--code); }
@@ -180,7 +185,7 @@ pre { margin: 0; padding: 6px 12px 12px; overflow: auto; max-height: 340px; whit
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <div class="brand">AYOMAMA <span>API reference</span></div>
+  <a class="brand" href="#overview" aria-label="AYOMAMA API reference, home"><img src="logo.png" alt="AYOMAMA" width="122" height="30"><span>API reference</span></a>
   <nav id="nav" aria-label="Sections"></nav>
 </div></header>
 <main id="app"><p class="empty">Loading the reference…</p></main>
@@ -295,12 +300,13 @@ function overview() {
     return `<a class="card" href="#${k}"><h2>${name}</h2><p>${BLURB[k]}</p><div class="n">${n} endpoints</div></a>`;
   }).join("");
   const errRows = D.errors.map((e) => `<tr><td class="mono">${e.status}</td><td class="mono">${esc(e.code)}</td><td>${esc(e.detail)}</td></tr>`).join("");
-  return `<h1>AYOMAMA API reference</h1>
+  return `<img class="hero-logo" src="logo.png" alt="AYOMAMA" width="179" height="44"><h1>AYOMAMA API reference</h1>
   <p class="lead">One API for mothers, health workers and partners. Every example on these pages is a real request and response captured from an automated end-to-end run against the running API, not hand-written.</p>
   <div class="base"><div class="base-row"><span class="lbl"><span class="live"></span>Base URL</span><code>${BASE}</code><button class="cp" data-copy="${BASE}" type="button">Copy</button></div>
     <div class="base-row"><span class="lbl">Health check</span><code>${HOST}/health</code><button class="cp" data-copy="${HOST}/health" type="button">Copy</button><a href="${HOST}/health" target="_blank" rel="noopener">Open</a></div>
+    <div class="base-row"><span class="lbl">Swagger UI</span><code>${BASE}/docs</code><button class="cp" data-copy="${BASE}/docs" type="button">Copy</button><a href="${BASE}/docs" target="_blank" rel="noopener">Open</a></div>
     <div class="base-row"><span class="lbl">OpenAPI file</span><code>${BASE}/docs/openapi.json</code><button class="cp" data-copy="${BASE}/docs/openapi.json" type="button">Copy</button><a href="${BASE}/docs/openapi.json" target="_blank" rel="noopener">Open</a></div>
-    <p class="note">Every path on these pages is relative to the base URL. The server sleeps when idle, so the first request after a quiet period can take up to a minute. Retry once if it times out.</p></div>
+    <p class="note">Swagger UI lets you try requests live: sign in with <span class="mono">POST /auth/login</span>, click Authorize and paste the access token. Every path on these pages is relative to the base URL. The server sleeps when idle, so the first request after a quiet period can take up to a minute. Retry once if it times out.</p></div>
   <div class="stats">
     <div class="stat"><b>${c.documented}</b><span>endpoints for the three roles and sign-in</span></div>
     <div class="stat"><b>${t.endpointsCovered} / ${t.endpointsTotal}</b><span>endpoints with a passing scenario</span></div>
@@ -351,7 +357,7 @@ function sector(page) {
   const side = order.map((g) => `<li><a href="#${page}" data-jump="g-${slug(g)}">${esc(g)}<span>${groups.get(g).length}</span></a></li>`).join("");
   const body = order.map((g) => `<section class="group" id="g-${slug(g)}"><h2>${esc(g)}<span>${groups.get(g).length} endpoints</span></h2>${groups.get(g).map((ep) => endpointHtml(ep, key)).join("")}</section>`).join("");
   return `<h1>${esc(meta.title)}</h1><p class="lead">${BLURB[page]}</p>
-  <div class="strip">Base URL <code>${BASE}</code><button class="cp" data-copy="${BASE}" type="button">Copy</button></div>
+  <div class="strip">Base URL <code>${BASE}</code><button class="cp" data-copy="${BASE}" type="button">Copy</button><a href="${BASE}/docs" target="_blank" rel="noopener">Try it in Swagger</a></div>
   <div class="panel prose" style="margin-top:20px"><h3 style="margin-bottom:8px">Typical journey</h3><ol class="steps">${JOURNEYS[key].map((s) => `<li>${s}</li>`).join("")}</ol></div>
   <div class="sector"><aside class="side"><label class="hint" for="search">Filter endpoints</label><input id="search" class="field" type="search" placeholder="path or title" autocomplete="off"><ul>${side}</ul></aside>
   <div id="list">${body}<p id="none" class="empty" hidden>No endpoint matches.</p></div></div>`;
